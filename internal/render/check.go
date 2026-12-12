@@ -10,21 +10,32 @@ import (
 
 const labelWidth = 15
 
+// shortTagsBelow is the width under which verbose output uses one-letter tier
+// tags and a legend, as SHORT_TAGS_BELOW in plugin/core/render/check.ts: a
+// full tag takes 12 cells and the longest rows then need 83 or more.
+const shortTagsBelow = 90
+
 // Check renders a check view at a width, as renderCheck does in plugin/core/render.
 func Check(v View, w int, o Options) string {
 	g := o.Glyphs
 	t := o.t()
 	verbose := v.Mode == "verbose"
 	clock := func(ms float64, seconds bool) string { return FormatClock(ms, o.TzOffsetMin, seconds) }
+	shortTags := verbose && w < shortTagsBelow
+	tierKey := "tier."
+	if shortTags {
+		tierKey = "tier_short."
+	}
 	tag := func(tier native.Tier) string {
 		if !verbose {
 			return ""
 		}
 		if tier == native.Absent {
-			return t("tier.inferred", nil)
+			return t(tierKey+"inferred", nil)
 		}
-		return t("tier."+string(tier), nil)
+		return t(tierKey+string(tier), nil)
 	}
+	reserve := o.FirstLineReserve
 	usd := func(x *float64) string {
 		if x == nil {
 			return t("cost.unknown", nil)
@@ -33,9 +44,18 @@ func Check(v View, w int, o Options) string {
 	}
 	lines := []string{}
 	// row writes a labelled row ("" indents under the label column, nil starts at the margin),
-	// with the tier tag right-aligned in verbose output.
+	// with the tier tag right-aligned in verbose output. A row too long for the
+	// width wraps, continuing under where its value starts.
 	row := func(label *string, value string, tier *native.Tier) {
 		var left string
+		cont := "  "
+		if label != nil {
+			n := labelWidth
+			if *label == "" {
+				n += width(value) - width(strings.TrimLeft(value, " "))
+			}
+			cont = strings.Repeat(" ", n)
+		}
 		switch {
 		case label == nil:
 			left = value
@@ -51,15 +71,12 @@ func Check(v View, w int, o Options) string {
 			tg = tag(*tier)
 		}
 		if tg == "" {
-			lines = append(lines, Fit(left, w, g.Ellipsis))
+			lines = append(lines, Wrap(left, w, w, cont, g.Ellipsis)...)
 			return
 		}
-		room := w - width(tg) - 1
-		if width(left) <= room {
-			lines = append(lines, padEnd(left, w-width(tg))+tg)
-		} else {
-			lines = append(lines, Fit(left, room, g.Ellipsis)+" "+tg)
-		}
+		parts := Wrap(left, w-width(tg)-1, w, cont, g.Ellipsis)
+		parts[0] = padEnd(parts[0], w-width(tg)) + tg
+		lines = append(lines, parts...)
 	}
 	lbl := func(key string) *string { s := t(key, nil); return &s }
 	indent := func() *string { s := ""; return &s }
@@ -72,7 +89,7 @@ func Check(v View, w int, o Options) string {
 	}
 
 	if v.State == "UNKNOWN" {
-		lines = append(lines, Fit(t("check.header_unknown", map[string]string{"reason": viewUnknownReason(v, t)}), w, g.Ellipsis))
+		lines = append(lines, Fit(t("check.header_unknown", map[string]string{"reason": viewUnknownReason(v, t)}), w-reserve, g.Ellipsis))
 		lines = append(lines, strings.Repeat(g.Rule, w))
 		if v.LastRequest != nil {
 			row(lbl("check.label.last_request"), t("check.last_request", lastRequestParams(v, clock)), tier(v.LastRequest.Tier))
@@ -86,9 +103,17 @@ func Check(v View, w int, o Options) string {
 	if v.Interval != nil {
 		interval = " (" + FormatPercent(v.Interval[0], 1) + g.Dash + FormatPercent(v.Interval[1], 1) + ")"
 	}
-	lines = append(lines, Fit(t("check.header", map[string]string{
-		"state": v.State, "prob": t("prob.read", map[string]string{"prob": prob + interval}), "confidence": t("confidence."+v.Confidence, nil),
-	}), w, g.Ellipsis))
+	confidence := t("confidence."+v.Confidence, nil)
+	expected := t("prob.read", map[string]string{"prob": prob + interval})
+	header := t("check.header", map[string]string{"state": v.State, "prob": expected, "confidence": confidence})
+	// Too wide beside the host's label: state and confidence first, the expected read below.
+	if width(header) <= w-reserve {
+		lines = append(lines, header)
+	} else {
+		lines = append(lines,
+			Fit(t("check.header_state", map[string]string{"state": v.State, "confidence": confidence}), w-reserve, g.Ellipsis),
+			Fit(expected, w, g.Ellipsis))
+	}
 	lines = append(lines, strings.Repeat(g.Rule, w))
 	if v.Stale {
 		secs := t("check.unknown_value", nil)
@@ -303,6 +328,9 @@ func Check(v View, w int, o Options) string {
 			}
 		}
 		row(indent(), t("check.probe_hint", map[string]string{"warm": usd(warm), "cold": usd(cold)}), tier(native.Estimated))
+	}
+	if shortTags {
+		row(nil, t("check.tier_legend", nil), nil)
 	}
 	return finish()
 }

@@ -148,6 +148,37 @@ func Fit(text string, w int, ellipsis string) string {
 	return string(r[:w-width(ellipsis)]) + ellipsis
 }
 
+// Wrap breaks a line at spaces so no part runs past its width, as wrap does
+// in plugin/core/render/format.ts: a figure cut off by an ellipsis is one the
+// reader never sees. The first line may be narrower (a tag sits beside it);
+// later lines start with indent and are at most rest wide. Spacing inside the
+// text is kept, and a single word wider than its line is cut with the ellipsis.
+func Wrap(text string, first, rest int, indent, ellipsis string) []string {
+	out := []string{}
+	remaining := []rune(text)
+	prefix := ""
+	limit := first
+	for width(prefix)+len(remaining) > limit {
+		room := limit - width(prefix)
+		lead := len(remaining) - len([]rune(strings.TrimLeft(string(remaining), " ")))
+		cut := -1
+		for i := min(room, len(remaining)-1); i >= 0; i-- {
+			if remaining[i] == ' ' {
+				cut = i
+				break
+			}
+		}
+		if cut <= lead {
+			return append(out, prefix+Fit(string(remaining), room, ellipsis))
+		}
+		out = append(out, prefix+strings.TrimRight(string(remaining[:cut]), " "))
+		remaining = []rune(strings.TrimLeft(string(remaining[cut:]), " "))
+		prefix = indent
+		limit = rest
+	}
+	return append(out, prefix+string(remaining))
+}
+
 // padEnd pads s with spaces to w characters.
 func padEnd(s string, w int) string {
 	if n := width(s); n < w {

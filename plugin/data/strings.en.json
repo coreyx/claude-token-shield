@@ -234,6 +234,22 @@
       "text": "[estimated]",
       "tense": "none"
     },
+    "tier_short.measured": {
+      "text": "[M]",
+      "tense": "none"
+    },
+    "tier_short.inferred": {
+      "text": "[I]",
+      "tense": "none"
+    },
+    "tier_short.estimated": {
+      "text": "[E]",
+      "tense": "none"
+    },
+    "check.tier_legend": {
+      "text": "[M] measured {dot} [I] inferred {dot} [E] estimated",
+      "tense": "none"
+    },
     "cost.api_equivalent": {
       "text": "API-equivalent, prices {date}",
       "tense": "none"
@@ -573,6 +589,10 @@
     "check.header": {
       "text": "Cache  {state}  {dot} {prob} {dot} {confidence}",
       "tense": "future"
+    },
+    "check.header_state": {
+      "text": "Cache  {state}  {dot} {confidence}",
+      "tense": "none"
     },
     "check.header_unknown": {
       "text": "Cache  UNKNOWN  {dot} {reason}",

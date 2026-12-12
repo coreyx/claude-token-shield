@@ -22,4 +22,5 @@ Levers
                  model / effort / fast  now $6.50
 
 → You're at the expiry boundary.
-               --probe costs ≈ $0.16 if warm, ≈ $6.50 if cold, and leaves the c…
+               --probe costs ≈ $0.16 if warm, ≈ $6.50 if cold, and leaves the
+               cache warm either way.
