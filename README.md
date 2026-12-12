@@ -60,7 +60,7 @@ Settings are in `/config` under Token Shield: the rebuild thresholds, the submit
 - **Submit gate**: a prompt that would rebuild the cache above your threshold is held until you send it again (or only warned about, or neither, as you choose).
 - **Model-switch guard**: the rebuild cost of a warm switch, shown as a toast or, with **Confirm costly model switches** on in `/config`, inside Claude Code's own confirmation.
 
-On a subscription, costs are shown in tokens and API-equivalent dollars; the thresholds work in tokens.
+On a subscription, costs are shown in tokens and as an estimated share of your 5-hour usage window; `/cache-check --verbose` adds dollars, labelled API-equivalent. The thresholds work in tokens.
 
 ## Privacy
 

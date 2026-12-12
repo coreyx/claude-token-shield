@@ -89,13 +89,13 @@ describe('guard text', () => {
 
   it('labels the toast and the confirmation reason as Token Shield and carries the estimate (AC 10.4)', () => {
     const { toast, reason } = switchGuardText(show, true, o)
-    expect(toast).toBe('Token Shield: switching to claude-sonnet-5-5 rebuilds the cache (812,470 tokens) ≈ $6.50. Cheaper for a one-off task: run it in a subagent on claude-sonnet-5-5.')
+    expect(toast).toBe('Token Shield: switching to Sonnet 5.5 rebuilds the cache (812,470 tokens) ≈ $6.50. One-off task? Use a subagent on Sonnet 5.5.')
     expect(reason).toBe('Token Shield: this switch rebuilds the cache (812,470 tokens), ≈ $6.50.')
   })
 
   it('leaves dollars out cleanly on a subscription, and follows the glyph setting', () => {
     const { toast, reason } = switchGuardText(show, false, { ...o, glyphs: ASCII })
-    expect(toast).toBe('Token Shield: switching to claude-sonnet-5-5 rebuilds the cache (812,470 tokens). Cheaper for a one-off task: run it in a subagent on claude-sonnet-5-5.')
+    expect(toast).toBe('Token Shield: switching to Sonnet 5.5 rebuilds the cache (812,470 tokens). One-off task? Use a subagent on Sonnet 5.5.')
     expect(reason).toBe('Token Shield: this switch rebuilds the cache (812,470 tokens).')
   })
 

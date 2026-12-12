@@ -47,3 +47,17 @@ function parseVersion(v: string): [number, number, number] | null {
   const m = /^(\d+)\.(\d+)\.(\d+)/.exec(v.trim());
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
 }
+
+/**
+ * A model's short name for prose, `Sonnet 5.5` for `claude-sonnet-5-5`, where
+ * the full id would crowd a toast. Anything that isn't a plain Claude model
+ * id comes back as its base id.
+ *
+ * @param id a model id as Claude Code reports it
+ */
+export function modelLabel(id: string): string {
+  const base = baseModelId(id);
+  const m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?$/.exec(base);
+  if (m === null) return base;
+  return `${m[1]![0]!.toUpperCase()}${m[1]!.slice(1)} ${m[2]}${m[3] !== undefined ? `.${m[3]}` : ''}`;
+}

@@ -427,7 +427,7 @@
       "tense": "future"
     },
     "guard.switch.alternative": {
-      "text": "Cheaper for a one-off task: run it in a subagent on {model}.",
+      "text": "One-off task? Use a subagent on {model}.",
       "tense": "future"
     },
     "guard.switch.confirm_reason": {
