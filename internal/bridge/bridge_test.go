@@ -124,7 +124,13 @@ func TestWrapsExistingCommand(t *testing.T) {
 	if err != nil {
 		t.Fatalf("shell: %v", err)
 	}
-	e, out := env(t, home, payload("1h"), RunShell)
+	// This checks the output passes through unchanged, not the 300 ms budget
+	// (TestRunShellTimeout and the failure cases cover that): on a Windows
+	// machine busy running the whole suite, starting cmd alone can exceed it.
+	lenient := func(command string, stdin []byte, _ time.Duration) ([]byte, error) {
+		return RunShell(command, stdin, 5*time.Second)
+	}
+	e, out := env(t, home, payload("1h"), lenient)
 	Run(e)
 	if !bytes.HasPrefix(out.Bytes(), want) {
 		t.Errorf("wrapped output changed:\n got  %q\n want prefix %q", out, want)
