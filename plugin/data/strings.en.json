@@ -1014,6 +1014,10 @@
       "text": "Token Shield {dot} keeping the cache warm until {until}: {spent} of {budget} spent, next refresh {next}.",
       "tense": "none"
     },
+    "keepalive.running_last": {
+      "text": "Token Shield {dot} keeping the cache warm until {until}: {spent} of {budget} spent, no more refreshes before then.",
+      "tense": "none"
+    },
     "keepalive.stopped.prompt": {
       "text": "Token Shield: keep-alive stopped because you're back; it spent {spent}.",
       "tense": "past"
