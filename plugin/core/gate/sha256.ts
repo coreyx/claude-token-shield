@@ -1,8 +1,10 @@
 /**
- * SHA-256 over a string's UTF-8 bytes, in plain TypeScript. The mod runs
- * without Node or Web Crypto, and the gate needs a collision-resistant digest
- * of a prompt so it can recognize an identical resubmission while keeping
- * neither the text nor anything readable from it (design D9).
+ * SHA-256 over a string's UTF-8 bytes, in plain TypeScript. The gate needs a
+ * collision-resistant digest of a prompt so it can recognize an identical
+ * resubmission while keeping neither the text nor anything readable from it
+ * (design D9). The mod prefers the environment's Web Crypto digest, which is
+ * far faster on long prompts, and falls back to this one where there is none;
+ * the core stays free of environment globals.
  */
 
 /** The first 32 bits of the fractional parts of the cube roots of the first 64 primes. */

@@ -13,6 +13,30 @@ import { currentEvaluation, noteToast } from '../session/model'
 /** The band, set to gate mode while a prompt is held. */
 const bandAtom = atom({ plugin: 'token-shield', key: 'band' } as const, null as TokenShieldBand)
 
+/** The slice of Web Crypto the digest needs, typed loosely so its absence can be checked. */
+type Subtle = { digest(algorithm: string, data: Uint8Array): Promise<ArrayBuffer> }
+
+/**
+ * The SHA-256 of a prompt's UTF-8 bytes as 64 lowercase hex digits, the same
+ * value as `sha256Hex`. It uses the environment's native digest where there
+ * is one: Claude Code 2.1.339 and later run hooks modules in a runtime where
+ * the plain-TypeScript hash of a 50,000-character prompt takes about 26 ms
+ * against 1.5 ms before, enough on its own to break the gate's 20 ms budget
+ * (AC 21.2). The plain hash stays as the fallback.
+ *
+ * @param text the prompt as typed
+ */
+export async function promptDigest(text: string): Promise<string> {
+  const subtle = (globalThis as { crypto?: { subtle?: Subtle } }).crypto?.subtle
+  if (subtle === undefined || typeof TextEncoder === 'undefined') return sha256Hex(text)
+  try {
+    const digest = new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(text)))
+    return Array.from(digest, b => b.toString(16).padStart(2, '0')).join('')
+  } catch {
+    return sha256Hex(text)
+  }
+}
+
 /**
  * The prompt held last: its SHA-256 and when, in this module's memory only.
  * It is never written to $.state, $.store or disk, and a reload forgets it,
@@ -42,7 +66,7 @@ export async function gateSubmit($: EngineInterface, text: string): Promise<stri
   const now = await $.clock.now()
   // Only COLD and INVALIDATED can hold, so only then is the text worth hashing.
   const canHold = ev.a.state === 'COLD' || ev.a.state === 'INVALIDATED'
-  const d = gateDecision(ev.a, ev.cost, ev.billing, h.config, held, canHold ? sha256Hex(text) : '', now)
+  const d = gateDecision(ev.a, ev.cost, ev.billing, h.config, held, canHold ? await promptDigest(text) : '', now)
   held = d.held
   if (d.action === 'pass') {
     // A released or unheld prompt ends any hold the band still shows.

@@ -1,5 +1,8 @@
 import { expect, test } from 'claude-code/testing'
 
+import { sha256Hex } from '../core/gate/sha256'
+import { promptDigest } from '../hooks/actions/gate'
+
 import { engine, prompt, SESSION, START, T0 } from './engine'
 import type { Seen } from './engine'
 
@@ -96,6 +99,12 @@ test('a hold shows the band with the reason and the recommended lever', async ($
   const band = await $.ui.mount({ plugin: 'token-shield', component: 'AbovePrompt', requestId: 'band', surface: 'terminal', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 3, bodyColumns: 100, scroll: { offset: 0, bodyRows: 3 }, view: {} } })
   expect((await band.find({ type: 'Text', text: /Press Enter again/ }))?.text).toMatch(/≈ \$6\.50.*  → /)
   await band.unmount()
+})
+
+test('the native prompt digest equals the plain SHA-256, so a held prompt is recognized either way', async () => {
+  const samples = ['', 'abc', 'Read README.md and summarize it', 'naïve café 🚀', 'lone \uD800 surrogate', 'x'.repeat(50_000)]
+  for (const text of samples) expect(await promptDigest(text)).toBe(sha256Hex(text))
+  expect(await promptDigest('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
 })
 
 // Three rounds of 400 submits: allowed a minute on a slow CI runner.
