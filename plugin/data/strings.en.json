@@ -1010,6 +1010,10 @@
       "text": "Token Shield {dot} keep the cache warm until {until}, spending at most {budget}? About {n} refreshes at {approx} {each} each, {approx} {total} in all. Sending a prompt stops it.",
       "tense": "future"
     },
+    "keepalive.confirm_one": {
+      "text": "Token Shield {dot} keep the cache warm until {until}, spending at most {budget}? About 1 refresh at {approx} {each}. Sending a prompt stops it.",
+      "tense": "none"
+    },
     "keepalive.running": {
       "text": "Token Shield {dot} keeping the cache warm until {until}: {spent} of {budget} spent, next refresh {next}.",
       "tense": "none"
@@ -1468,6 +1472,10 @@
     },
     "view.opened": {
       "text": "Token Shield: the {view} view is open in the pane.",
+      "tense": "none"
+    },
+    "view.scroll_hint": {
+      "text": "{dot} arrow keys scroll",
       "tense": "none"
     },
     "view.not_yet": {

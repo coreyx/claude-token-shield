@@ -65,7 +65,8 @@ export async function offerKeepAlive($: EngineInterface, words: readonly string[
   const budget = formatUsd(req.budgetUsd)
   if (p.refreshes === 0) return t('keepalive.refused_none', { until, budget })
   offered = { ...req, ttl: ev.a.ttl.value, firstAt: p.firstAt }
-  const text = t('keepalive.confirm', { until, budget, n: p.refreshes, each: formatUsd(warm), total: formatUsd(p.totalUsd) })
+  // One refresh reads as one, with no separate total.
+  const text = t(p.refreshes === 1 ? 'keepalive.confirm_one' : 'keepalive.confirm', { until, budget, n: p.refreshes, each: formatUsd(warm), total: formatUsd(p.totalUsd) })
   await update($, bandAtom, () => ({ mode: 'confirm' as const, text, lever: 'keepalive' }))
   return text
 }

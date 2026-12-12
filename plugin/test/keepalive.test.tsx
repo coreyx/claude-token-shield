@@ -60,6 +60,15 @@ test('the estimate is shown before it starts, and nothing is sent until Confirm 
   expect(forks).toEqual([])
 })
 
+test('a single refresh is offered in the singular', async ($, on) => {
+  const seen = engine(on)
+  beneath(on, VARIED)
+  placeSnapshot(seen, '1h', 10 * 60)
+  await $.session.start(START)
+  const { text } = await $.command.run(check('keepalive for 60m'))
+  expect(text).toMatch(/About 1 refresh at ≈ \$0\.\d\d\. Sending a prompt stops it\.$/)
+})
+
 test('a $1 keep-alive never spends more than $1 with varied refresh costs (AC 15.1)', { timeoutMs: 60_000 }, async ($, on) => {
   const seen = engine(on)
   const forks = beneath(on, VARIED)

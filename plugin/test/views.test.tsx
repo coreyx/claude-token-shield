@@ -138,6 +138,22 @@ test('the context view counts the prefix off the render path, and the map gains 
   await pane.unmount()
 })
 
+test('a view longer than the pane says on its title line that it scrolls', async ($, on) => {
+  const seen = engine(on)
+  beneath(on, [])
+  on('ui.place', (_, e) => ({ value: { isPlaced: true as const, requestId: e.id } }))
+  const payload = { session_id: SESSION, model: { id: 'claude-opus-5-5' }, version: '2.1.332', prompt_cache: { warm: false, caching_observed: true, ttl: '1h', expires_at: null, recache_tokens_if_cold: 812470 } }
+  seen.files.set(`/plugin-data/sessions/${SESSION}/snapshot.json`, { text: JSON.stringify({ v: 1, receivedAt: T0, payload }), mtimeMs: T0 })
+  await $.session.start(START)
+  await $.command.run(view('levers'))
+  const small = await $.ui.mount({ ...PANE(100), props: { ...PANE(100).props, scroll: { offset: 0, bodyRows: 6 } } })
+  expect((await small.find({ type: 'Text', text: /^Lever comparator/ }))?.text).toMatch(/· arrow keys scroll$/)
+  await small.unmount()
+  const roomy = await $.ui.mount(PANE(100))
+  expect((await roomy.find({ type: 'Text', text: /^Lever comparator/ }))?.text).not.toContain('arrow keys scroll')
+  await roomy.unmount()
+})
+
 test('the comparator shows every lever with one recommended, and its /compact runs as the lever bar’s does (AC 13.3, 17.5)', async ($, on) => {
   const seen = engine(on)
   beneath(on, [])
