@@ -4,8 +4,6 @@ Prompt-cache awareness for long Claude Code sessions.
 
 In sessions of 100k to 1M+ tokens, the expensive moments are prompt-cache rebuilds nobody saw coming: a model or effort switch, an expired cache, a resumed session. Token Shield reads Claude Code's own cache signals, tells you how warm your cache is and how sure it is, prices every lever you could pull right now (continue, `/compact`, `/clear`, `/rewind`, `/recap`, `/btw`, keep-alive), recommends one, and holds a prompt that would trigger an expensive rebuild until you confirm it. Nothing it shows is ever sent to the model.
 
-> **Status:** the first release is in preparation. The install line below works once it's published.
-
 ## Install
 
 Requires Claude Code v2.1.260 or later, in a terminal session. At the Claude Code prompt:
