@@ -77,11 +77,18 @@ While running the session with Token Shield on, watch for connections from its t
 | macOS | `lsof -i -n -P \| grep tshield` |
 | Linux | `ss -tpn \| grep tshield` |
 
+Both binaries live for milliseconds at a time (the bridge runs once per status-line update), so the watch mostly finds no process to look at. Two further checks don't depend on timing:
+
+- **The built binaries hold no networking code.** From the repository root: `go tool nm plugin/bin/<os>-<arch>/tshield-statusline` (and the same for `tshield`) piped through `grep -cE ' (net|net/http|net/url|crypto/tls)\.[A-Za-z(]'` prints `0` for each. Run it on binaries built without `-s`, as the commands under "Before you start" build them; release builds strip the symbol table.
+- **The bridge ran during the session.** `~/.claude/settings.json`'s `statusLine` command names `tshield-statusline`, and `~/.token-shield/sessions/<session id>/snapshot.json` was written during the run.
+
 | Result | |
 |---|---|
-| Connections seen from `tshield` or `tshield-statusline` | |
+| Connections seen from `tshield` or `tshield-statusline` | None, over several runs of the watch during the Check 1 session with Token Shield (Windows, Claude Code 2.1.346) |
+| Networking symbols in the built binaries | 0 in `tshield.exe` and 0 in `tshield-statusline.exe` (about 5,000 symbols each; standard library only) |
+| Bridge active during the session | Yes: the status line ran `tshield-statusline`, which wrote that session's snapshot |
 
-**Pass:** none. Claude Code's own connections are expected and aren't Token Shield's.
+**Pass:** none. Claude Code's own connections are expected and aren't Token Shield's. **Result: pass.**
 
 ## Check 3: the model-switch guard on screen (AC 10.1, 10.5)
 

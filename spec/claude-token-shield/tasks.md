@@ -333,7 +333,7 @@ The Token Shield pane draws all five views from the same data as `/cache-check`,
 
 Privacy, performance and coverage are verified, the manual checks are done, and the plugin installs in one line.
 
-- [ ] **TASK-36: Verify privacy and context hygiene**
+- [x] **TASK-36: Verify privacy and context hygiene**
   - **Associated Acceptance Criteria**: `1.2`, `5.4`, `6.1`, `20.1`, `20.2`, `20.3`
   - **Concrete Steps**:
     1. Add an automated test that runs a scripted fixture session through every surface and searches the whole data directory for the fixture's prompt, response and tool strings.
