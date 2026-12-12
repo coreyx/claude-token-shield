@@ -60,8 +60,10 @@ It prints numbers only: one line per request with the model it went to, then the
 
 | | Requests | Total input tokens | Model's answer to step 6 |
 |---|---|---|---|
-| Token Shield on | | | |
-| Token Shield off | | | |
+| Token Shield on | 4 | 325,460 | No: it saw only the command-name notes, with no output in them |
+| Token Shield off | 4 | 324,992 | No |
+
+Result, Claude Code 2.1.346 for both runs (Windows): both runs sent requests to Opus, Opus, Opus, then Sonnet. Requests 1 and 2 were identical (80,654 and 81,215 input tokens). The on run was larger by 205 tokens at request 3 and by 263 at request 4: Claude Code's notes for the four commands of step 2 (about 172) and for `/cache-check --diff` (about 43), plus the model's answers differing in length. No request contained "Token Shield", "tshield" or any `/cache-check` or `/cache-view` output: the only command output sent was `/model`'s, in both runs. **Pass** (AC 20.1 as amended). An earlier pair was discarded because Claude Code updated itself between the two runs.
 
 **Pass:** both runs' requests went to the same models in the same order. The on run's totals are larger only by Claude Code's note for each Token Shield command typed (about 40 tokens each, its name only, carried into every later request: AC 20.1) and by small differences in the model's own answers; compare the per-request figures to tell these apart. The answer to step 6 is "no".
 
