@@ -53,6 +53,19 @@ test('a different prompt after a hold is held in its own right', async ($, on) =
   expect((await $.prompt.submit(prompt('first, edited'))).text).toBe('first, edited')
 })
 
+test('a switch to another model and back, with nothing sent between, holds nothing', async ($, on) => {
+  const seen = engine(on)
+  on('classic.PostModelSwitch', () => ({}))
+  placeSnapshot(seen, true)
+  await $.session.start(START)
+  const facts = { requested_model: null, source: 'command', context_tokens: 812470, prompt_cache_warm: true, cache_ttl: '1h', estimated_cache_write_usd: 6.5, pricing: 'catalog' } as const
+  await $.classic.PostModelSwitch({ ...facts, from_model: 'claude-opus-5-5', to_model: 'claude-sonnet-5-5' })
+  await $.classic.PostModelSwitch({ ...facts, from_model: 'claude-sonnet-5-5', to_model: 'claude-opus-5-5' })
+  const r = await $.prompt.submit(prompt(TYPED))
+  expect(r.drop).toBeUndefined()
+  expect(r.text).toBe(TYPED)
+})
+
 test('UNKNOWN is never held (AC 12.4)', async ($, on) => {
   engine(on)
   await $.session.start(START)

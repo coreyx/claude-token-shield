@@ -93,6 +93,17 @@ export const CASES: readonly CaseInput[] = [
   },
   {
     ...base,
+    name: 'hot-switch-and-back',
+    now: at(15, 52, 2),
+    facts: [
+      ...requests(),
+      snap(at(15, 52), { expires_at: WARM }),
+      { kind: 'event', event: { ts: at(15, 50), kind: 'model_switch', detail: { from: 'claude-opus-5-5', to: 'claude-sonnet-5-5' } } },
+      { kind: 'event', event: { ts: at(15, 51), kind: 'model_switch', detail: { from: 'claude-sonnet-5-5', to: 'claude-opus-5-5' } } },
+    ],
+  },
+  {
+    ...base,
     name: 'invalidated-effort-sonnet',
     now: at(15, 52, 2),
     facts: [...requests('claude-sonnet-5'), snap(at(15, 52), { expires_at: WARM }, { model: { id: 'claude-sonnet-5' } }), { kind: 'event', event: { ts: at(15, 50), kind: 'effort_change' } }],

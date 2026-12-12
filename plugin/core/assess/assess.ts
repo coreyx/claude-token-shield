@@ -10,7 +10,7 @@
 import { compareVersions } from '../model/ids';
 import { valueOf } from '../model/snapshot';
 import type { SessionState, Tiered, Ttl } from '../model/types';
-import { eventImpact } from './events';
+import { effectivePending, eventImpact } from './events';
 import type {
   Assessment,
   AssessParams,
@@ -92,7 +92,7 @@ export function assess(state: SessionState, now: number, p: AssessParams): Asses
   const stale = snap !== null && now - snap.receivedAt > rules.timing.staleSnapshotSec * 1000;
   const nativeUnavailable = snap === null;
   const model = (snap !== null ? valueOf(snap.model) : undefined) ?? touch?.model;
-  const pending: PendingEvent[] = state.pending.map(event => ({
+  const pending: PendingEvent[] = effectivePending(state.pending).map(event => ({
     event,
     impact: eventImpact(event, rules, model !== undefined ? { ...p.env, model } : p.env),
   }));
