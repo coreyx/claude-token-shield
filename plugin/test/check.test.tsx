@@ -123,6 +123,23 @@ test('--diff after a model switch names it (AC 6.4)', async ($, on) => {
   expect(text).toContain('model: claude-opus-5-5 → claude-sonnet-5-5')
 })
 
+test('a reload of the module mid-session keeps what the session model had seen', async ($, on) => {
+  // The live check: changing a Token Shield setting reloads the plugin, and
+  // "Last request" and the lever costs went back to unknown.
+  const seen = engine(on)
+  uiCalls(on)
+  on('classic.PostModelSwitch', () => ({}))
+  placeSnapshot(seen)
+  await $.session.start(START)
+  await $.classic.PostModelSwitch({ from_model: 'claude-opus-5-5', to_model: 'claude-sonnet-5-5', requested_model: 'sonnet', source: 'command', context_tokens: 812470, prompt_cache_warm: true, cache_ttl: '1h', estimated_cache_write_usd: 3.25, pricing: 'catalog' })
+  const before = (await $.command.run(check())).text
+  expect(before).toMatch(/Pending\s+model switch/)
+  // A reload runs session.start again in the same session.
+  await $.session.start(START)
+  const after = (await $.command.run(check())).text
+  expect(after).toMatch(/Pending\s+model switch/)
+})
+
 test('/cache-check setup asks in the band and runs tshield setup on Confirm', async ($, on) => {
   const seen = engine(on, { binary: true })
   uiCalls(on)
