@@ -51,7 +51,7 @@ describe('renderPrefixMap', () => {
   it('reads in monochrome and ASCII: every pattern has a legend', () => {
     const text = renderPrefixMap(requests, events, null, 80, o(ASCII), prices)
     expect(text).toMatch(/# read from cache {3}= written {3}\. uncached/)
-    expect(text).not.toMatch(/[█▓░]/)
+    expect(text).not.toMatch(/[█▓░·]/)
   })
 
   it('draws the layer ruler from the context breakdown', () => {
@@ -64,7 +64,11 @@ describe('renderPrefixMap', () => {
     ])
     expect(layers).toEqual({ system: 18_000, project: 4_000, conversation: 780_000 })
     const text = renderPrefixMap(requests, events, layers, 120, o(), prices)
-    expect(text).toMatch(/\n {15}s{3,}p+c{50,}\n {15}s system\+tools 18k  p project 4k  c conversation 780k\n/)
+    expect(text).toMatch(/\n {16}s{3,}p+c{50,}\n {16}s system\+tools 18k  p project 4k  c conversation 780k\n/)
+    // The ruler's first letter sits over the first cell of every bar.
+    const lines = text.split('\n')
+    const rulerAt = lines.find(l => /^\s+s+p/.test(l))!.search(/s/)
+    for (const row of lines.filter(l => /^\d\d:\d\d:\d\d/.test(l))) expect(row.search(/[█▓·]/)).toBe(rulerAt)
     expect(layersOf([])).toBeNull()
   })
 
