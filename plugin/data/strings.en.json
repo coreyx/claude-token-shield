@@ -1,0 +1,1462 @@
+{
+  "v": 1,
+  "locale": "en",
+  "strings": {
+    "brand.name": {
+      "text": "Token Shield",
+      "tense": "none"
+    },
+    "brand.prefix": {
+      "text": "Token Shield: {message}",
+      "tense": "none"
+    },
+    "state.HOT.label": {
+      "text": "HOT",
+      "tense": "none"
+    },
+    "state.EXPIRING.label": {
+      "text": "EXPIRING",
+      "tense": "none"
+    },
+    "state.UNCERTAIN.label": {
+      "text": "UNCERTAIN",
+      "tense": "none"
+    },
+    "state.INVALIDATED.label": {
+      "text": "INVALIDATED",
+      "tense": "none"
+    },
+    "state.COLD.label": {
+      "text": "COLD",
+      "tense": "none"
+    },
+    "state.UNKNOWN.label": {
+      "text": "UNKNOWN",
+      "tense": "none"
+    },
+    "state.HOT.summary": {
+      "text": "Sending now is expected to read the cache.",
+      "tense": "future"
+    },
+    "state.EXPIRING.summary": {
+      "text": "Still expected to read the cache if sent before {time}.",
+      "tense": "future"
+    },
+    "state.UNCERTAIN.summary": {
+      "text": "Near the expiry boundary: whether the next request reads the cache is a coin flip.",
+      "tense": "future"
+    },
+    "state.INVALIDATED.summary": {
+      "text": "A rebuild is expected regardless of time: {cause}.",
+      "tense": "future"
+    },
+    "state.COLD.summary": {
+      "text": "The cache expired at {time}; the next prompt is expected to re-cache {tokens} tokens.",
+      "tense": "future"
+    },
+    "state.UNKNOWN.summary": {
+      "text": "Cache state unknown: {reason}.",
+      "tense": "none"
+    },
+    "unknown.no_response": {
+      "text": "no response yet",
+      "tense": "none"
+    },
+    "unknown.caching_off": {
+      "text": "prompt caching appears off or unreported",
+      "tense": "none"
+    },
+    "unknown.version": {
+      "text": "needs Claude Code v{version} or later",
+      "tense": "none"
+    },
+    "unknown.native_unavailable": {
+      "text": "native cache data unavailable",
+      "tense": "none"
+    },
+    "confidence.HIGH": {
+      "text": "confidence HIGH",
+      "tense": "none"
+    },
+    "confidence.MEDIUM": {
+      "text": "confidence MEDIUM",
+      "tense": "none"
+    },
+    "confidence.LOW": {
+      "text": "confidence LOW",
+      "tense": "none"
+    },
+    "confidence.stale": {
+      "text": "stale: last native data {age} ago",
+      "tense": "none"
+    },
+    "confidence.drift": {
+      "text": "expiry drift {seconds}s between Claude Code and Token Shield",
+      "tense": "past"
+    },
+    "confidence.low_evidence": {
+      "text": "LOW evidence (n={n})",
+      "tense": "none"
+    },
+    "prob.read": {
+      "text": "expected read {prob}",
+      "tense": "future"
+    },
+    "prob.at_least": {
+      "text": "{ge} {pct}%",
+      "tense": "none"
+    },
+    "prob.at_most": {
+      "text": "{le} {pct}%",
+      "tense": "none"
+    },
+    "driver.version": {
+      "text": "Claude Code v{version} is below the minimum v{min}",
+      "tense": "none"
+    },
+    "driver.no_response": {
+      "text": "no response received yet in this session",
+      "tense": "none"
+    },
+    "driver.caching_off": {
+      "text": "prompt caching appears off or unreported",
+      "tense": "none"
+    },
+    "driver.ttl": {
+      "text": "ttl {ttl} ({source})",
+      "tense": "none"
+    },
+    "driver.expiry": {
+      "text": "expiry from {source}",
+      "tense": "none"
+    },
+    "driver.expiry_unknown": {
+      "text": "expiry unknown",
+      "tense": "none"
+    },
+    "driver.remaining": {
+      "text": "{seconds}s remaining, margin {margin}s",
+      "tense": "none"
+    },
+    "driver.pending_none": {
+      "text": "no pending events since the last request",
+      "tense": "none"
+    },
+    "driver.event": {
+      "text": "pending {kind}: {impact}",
+      "tense": "none"
+    },
+    "driver.warm_false": {
+      "text": "Claude Code reports the cache cold",
+      "tense": "none"
+    },
+    "driver.stale": {
+      "text": "native data {seconds}s old",
+      "tense": "none"
+    },
+    "driver.drift": {
+      "text": "Claude Code's and Token Shield's expiry differ by {seconds}s",
+      "tense": "none"
+    },
+    "driver.native_unavailable": {
+      "text": "native cache data unavailable; using Token Shield's own observations",
+      "tense": "none"
+    },
+    "driver.calibration_drift": {
+      "text": "calibration drift: recent cache behavior differs from the stated rates",
+      "tense": "past"
+    },
+    "driver.eps": {
+      "text": "{epsilon} {eps} ({evidence} evidence, n={n})",
+      "tense": "none"
+    },
+    "event.model_switch": {
+      "text": "model switch",
+      "tense": "none"
+    },
+    "event.fast_toggle": {
+      "text": "fast-mode toggle",
+      "tense": "none"
+    },
+    "event.effort_change": {
+      "text": "effort change",
+      "tense": "none"
+    },
+    "event.tools_changed": {
+      "text": "tool definitions changed",
+      "tense": "none"
+    },
+    "event.mcp_plugin_toggle": {
+      "text": "MCP plugin enabled or disabled",
+      "tense": "none"
+    },
+    "event.reload_plugins": {
+      "text": "plugins reloaded",
+      "tense": "none"
+    },
+    "event.bare_tool_deny_rule": {
+      "text": "tool deny rule changed",
+      "tense": "none"
+    },
+    "event.compaction": {
+      "text": "compaction",
+      "tense": "none"
+    },
+    "event.image_batch_removal": {
+      "text": "images removed",
+      "tense": "none"
+    },
+    "event.upgrade_first_conversation": {
+      "text": "first conversation after an upgrade",
+      "tense": "none"
+    },
+    "event.ttl_bucket_change": {
+      "text": "TTL changed",
+      "tense": "none"
+    },
+    "event.long_turn": {
+      "text": "very long turn",
+      "tense": "none"
+    },
+    "prob.about": {
+      "text": "~{pct}%",
+      "tense": "none"
+    },
+    "tier.measured": {
+      "text": "[measured]",
+      "tense": "none"
+    },
+    "tier.inferred": {
+      "text": "[inferred]",
+      "tense": "none"
+    },
+    "tier.estimated": {
+      "text": "[estimated]",
+      "tense": "none"
+    },
+    "cost.api_equivalent": {
+      "text": "API-equivalent, prices {date}",
+      "tense": "none"
+    },
+    "cost.provider_priced": {
+      "text": "provider-priced, prices {date}",
+      "tense": "none"
+    },
+    "cost.claude_code_estimate": {
+      "text": "Claude Code's estimate",
+      "tense": "none"
+    },
+    "cost.unknown": {
+      "text": "cost unknown",
+      "tense": "none"
+    },
+    "cost.tokens": {
+      "text": "{tokens} tokens",
+      "tense": "none"
+    },
+    "cost.plan_share_learning": {
+      "text": "plan share: learning ({n}/3 windows)",
+      "tense": "none"
+    },
+    "lever.continue.name": {
+      "text": "continue",
+      "tense": "none"
+    },
+    "lever.continue.when": {
+      "text": "Keep going in this conversation; the cost depends on whether the cache is still warm.",
+      "tense": "future"
+    },
+    "lever.compact.name": {
+      "text": "/compact",
+      "tense": "none"
+    },
+    "lever.compact.when": {
+      "text": "Shrinks the prefix to a summary: one rebuild now, cheaper turns after.",
+      "tense": "future"
+    },
+    "lever.clear.name": {
+      "text": "/clear",
+      "tense": "none"
+    },
+    "lever.clear.when": {
+      "text": "Starts fresh when you're changing tasks; throws away the conversation, so it is never recommended on cost alone.",
+      "tense": "none"
+    },
+    "lever.rewind.name": {
+      "text": "/rewind",
+      "tense": "none"
+    },
+    "lever.rewind.when": {
+      "text": "Returns to an earlier point whose cache entry may still be warm.",
+      "tense": "future"
+    },
+    "lever.recap.name": {
+      "text": "/recap",
+      "tense": "none"
+    },
+    "lever.recap.when": {
+      "text": "Cache-safe, not cache-saving: it neither invalidates the cache nor shrinks the prefix.",
+      "tense": "none"
+    },
+    "lever.btw.name": {
+      "text": "/btw",
+      "tense": "none"
+    },
+    "lever.btw.when": {
+      "text": "A side question that never enters history; cheap while the cache is warm.",
+      "tense": "none"
+    },
+    "lever.keepalive.name": {
+      "text": "keep-alive",
+      "tense": "none"
+    },
+    "lever.keepalive.when": {
+      "text": "Refreshes the cache while you're away, up to an end time and a budget.",
+      "tense": "future"
+    },
+    "lever.probe.name": {
+      "text": "probe",
+      "tense": "none"
+    },
+    "lever.probe.when": {
+      "text": "Measures whether the cache is warm, at the price of one request, and leaves it warm either way.",
+      "tense": "none"
+    },
+    "lever.ttl.name": {
+      "text": "TTL setting",
+      "tense": "none"
+    },
+    "lever.ttl.when": {
+      "text": "Changes the cache lifetime for later writes.",
+      "tense": "future"
+    },
+    "lever.model.name": {
+      "text": "model / effort / fast",
+      "tense": "none"
+    },
+    "lever.model.when": {
+      "text": "Switching rebuilds the cache on the target model.",
+      "tense": "future"
+    },
+    "recommend.none.hot": {
+      "text": "No action needed: warm until {time}.",
+      "tense": "none"
+    },
+    "recommend.continue.expiring": {
+      "text": "Send before {time} to keep the cache.",
+      "tense": "future"
+    },
+    "recommend.continue.uncertain": {
+      "text": "You're at the expiry boundary.",
+      "tense": "none"
+    },
+    "recommend.cheapest": {
+      "text": "Cheapest over the next {turns} turns: {lever} ({cost}).",
+      "tense": "future"
+    },
+    "recommend.none.unknown": {
+      "text": "No recommendation: {reason}.",
+      "tense": "none"
+    },
+    "recommend.none.unknown_costs": {
+      "text": "No recommendation: none of the options could be priced.",
+      "tense": "none"
+    },
+    "effect.unchanged": {
+      "text": "prefix unchanged",
+      "tense": "none"
+    },
+    "effect.compact": {
+      "text": "prefix shrinks to the system layer plus a summary",
+      "tense": "future"
+    },
+    "effect.clear": {
+      "text": "prefix shrinks to the system layer; the conversation is gone",
+      "tense": "future"
+    },
+    "effect.rewind": {
+      "text": "prefix shrinks to that earlier point",
+      "tense": "future"
+    },
+    "effect.none": {
+      "text": "no effect on the prefix",
+      "tense": "none"
+    },
+    "effect.keepalive": {
+      "text": "keeps the cache warm until the end time",
+      "tense": "future"
+    },
+    "effect.probe": {
+      "text": "measures the cache and refreshes its expiry",
+      "tense": "future"
+    },
+    "effect.ttl": {
+      "text": "changes the lifetime of later cache writes",
+      "tense": "future"
+    },
+    "effect.rebuild": {
+      "text": "rebuilds the prefix on the new setting",
+      "tense": "future"
+    },
+    "gate.hold": {
+      "text": "Token Shield: cache {state} ({detail}). This prompt is expected to re-cache {tokens} tokens {approx} {cost}. Press Enter again within 60 s to send it anyway, or {lever} first.",
+      "tense": "future"
+    },
+    "gate.warn": {
+      "text": "Token Shield: cache {state}. This prompt is expected to re-cache {tokens} tokens {approx} {cost}.",
+      "tense": "future"
+    },
+    "guard.switch.toast": {
+      "text": "Token Shield: switching to {model} rebuilds the cache ({tokens} tokens) {approx} {cost}.",
+      "tense": "future"
+    },
+    "guard.switch.alternative": {
+      "text": "Cheaper for a one-off task: run it in a subagent on {model}.",
+      "tense": "future"
+    },
+    "guard.switch.confirm_reason": {
+      "text": "Token Shield: this switch rebuilds the cache ({tokens} tokens), {approx} {cost}.",
+      "tense": "future"
+    },
+    "guard.effort.toast": {
+      "text": "Token Shield: this effort change rebuilds the cache on the next request {approx} {cost}.",
+      "tense": "future"
+    },
+    "guard.fast.toast": {
+      "text": "Token Shield: toggling fast mode rebuilds the cache on the next request {approx} {cost}.",
+      "tense": "future"
+    },
+    "guard.reload.toast": {
+      "text": "Token Shield: reloading plugins may rebuild the cache if tool definitions change.",
+      "tense": "future"
+    },
+    "resume.cold": {
+      "text": "Token Shield: resuming re-caches {tokens} tokens {approx} {cost} (idle {idle}).",
+      "tense": "future"
+    },
+    "resume.warm": {
+      "text": "Token Shield: still warm until {time}.",
+      "tense": "none"
+    },
+    "resume.options": {
+      "text": "Options: continue, /compact, /clear with a handoff, or /recap first.",
+      "tense": "none"
+    },
+    "notify.ttl_bucket_change": {
+      "text": "Token Shield: now billing usage credits, so new cache writes use the 5-minute TTL.",
+      "tense": "future"
+    },
+    "notify.expiring": {
+      "text": "Token Shield: cache expires at {time}.",
+      "tense": "future"
+    },
+    "notify.cold": {
+      "text": "Token Shield: cache expired at {time}.",
+      "tense": "past"
+    },
+    "notify.uncertain": {
+      "text": "Token Shield: cache near its expiry; whether the next request reads it is uncertain.",
+      "tense": "future"
+    },
+    "notify.invalidated": {
+      "text": "Token Shield: {cause} invalidated the cache; the next request rebuilds it.",
+      "tense": "future"
+    },
+    "notify.gate_held": {
+      "text": "Token Shield: prompt held before a {usd} rebuild.",
+      "tense": "future"
+    },
+    "notify.calibration_drift": {
+      "text": "Token Shield: recent cache behavior differs from its stated rates; intervals widened.",
+      "tense": "past"
+    },
+    "past.hit": {
+      "text": "hit",
+      "tense": "past"
+    },
+    "past.miss": {
+      "text": "miss",
+      "tense": "past"
+    },
+    "past.miss_cause": {
+      "text": "miss ({cause})",
+      "tense": "past"
+    },
+    "past.likely_server_side": {
+      "text": "likely server-side (Claude Code's guess)",
+      "tense": "past"
+    },
+    "past.expected_rebuild": {
+      "text": "expected rebuild",
+      "tense": "past"
+    },
+    "error.version": {
+      "text": "Token Shield needs Claude Code v{version} or later; cache features are off.",
+      "tense": "none"
+    },
+    "error.config_invalid": {
+      "text": "Token Shield: setting {key} is invalid; using the default ({default}).",
+      "tense": "none"
+    },
+    "error.bridge_unavailable": {
+      "text": "Token Shield: the statusline bridge isn't set up, so native cache data is unavailable. Run /cache-check setup.",
+      "tense": "none"
+    },
+    "error.probe_needs_mod": {
+      "text": "An exact-prefix probe needs the Token Shield mod inside a session; no request was made.",
+      "tense": "none"
+    },
+    "segment.HOT": {
+      "text": "{glyph} cache HOT {dot} {tokens} {dot} warm until {time}",
+      "tense": "none"
+    },
+    "segment.HOT.notime": {
+      "text": "{glyph} cache HOT {dot} {tokens}",
+      "tense": "none"
+    },
+    "segment.EXPIRING": {
+      "text": "{glyph} cache EXPIRING {dot} {tokens} {dot} send by {time}",
+      "tense": "future"
+    },
+    "segment.EXPIRING.cost": {
+      "text": " or re-cache {approx}{cost}",
+      "tense": "future"
+    },
+    "segment.UNCERTAIN": {
+      "text": "{glyph} cache UNCERTAIN {dot} {reason} {dot} read chance {prob}",
+      "tense": "future"
+    },
+    "segment.INVALIDATED": {
+      "text": "{glyph} cache INVALIDATED {dot} {cause} {dot} re-cache {tokens}",
+      "tense": "future"
+    },
+    "segment.COLD": {
+      "text": "{glyph} cache COLD since {time} {dot} next prompt re-caches {tokens}",
+      "tense": "future"
+    },
+    "segment.COLD.notime": {
+      "text": "{glyph} cache COLD {dot} next prompt re-caches {tokens}",
+      "tense": "future"
+    },
+    "segment.cost": {
+      "text": " {approx}{cost}",
+      "tense": "none"
+    },
+    "segment.UNKNOWN": {
+      "text": "{glyph} cache UNKNOWN {dot} {reason}",
+      "tense": "none"
+    },
+    "segment.stale": {
+      "text": " (stale)",
+      "tense": "none"
+    },
+    "segment.reason.boundary": {
+      "text": "near expiry",
+      "tense": "none"
+    },
+    "segment.reason.event": {
+      "text": "{event} pending",
+      "tense": "none"
+    },
+    "segment.reason.stale": {
+      "text": "data stale",
+      "tense": "none"
+    },
+    "segment.ascii": {
+      "text": "[cache {state}{parts}]",
+      "tense": "none"
+    },
+    "cost.plan_share_short": {
+      "text": "{pct}% of 5h",
+      "tense": "future"
+    },
+    "check.header": {
+      "text": "Cache  {state}  {dot} {prob} {dot} {confidence}",
+      "tense": "future"
+    },
+    "check.header_unknown": {
+      "text": "Cache  UNKNOWN  {dot} {reason}",
+      "tense": "none"
+    },
+    "check.label.last_request": {
+      "text": "Last request",
+      "tense": "none"
+    },
+    "check.label.ttl": {
+      "text": "TTL",
+      "tense": "none"
+    },
+    "check.label.prefix": {
+      "text": "Prefix",
+      "tense": "none"
+    },
+    "check.label.session": {
+      "text": "Session",
+      "tense": "none"
+    },
+    "check.label.pending": {
+      "text": "Pending",
+      "tense": "none"
+    },
+    "check.label.next_turn": {
+      "text": "Next turn",
+      "tense": "none"
+    },
+    "check.label.plan_share": {
+      "text": "Plan share",
+      "tense": "none"
+    },
+    "check.label.expiry": {
+      "text": "Expiry",
+      "tense": "none"
+    },
+    "check.label.levers": {
+      "text": "Levers",
+      "tense": "none"
+    },
+    "check.label.timeline": {
+      "text": "Timeline (main conversation)",
+      "tense": "none"
+    },
+    "check.label.rationale": {
+      "text": "Rationale",
+      "tense": "none"
+    },
+    "check.label.calibration": {
+      "text": "Calibration",
+      "tense": "none"
+    },
+    "check.label.changes": {
+      "text": "Changes",
+      "tense": "none"
+    },
+    "check.last_request": {
+      "text": "{time} ({ago} ago)",
+      "tense": "past"
+    },
+    "check.last_request_none": {
+      "text": "none yet",
+      "tense": "none"
+    },
+    "check.ttl": {
+      "text": "{ttl} {arrow} warm until {time}",
+      "tense": "none"
+    },
+    "check.ttl_expired": {
+      "text": "{ttl} {arrow} expired {time}",
+      "tense": "past"
+    },
+    "check.ttl_no_expiry": {
+      "text": "{ttl} {arrow} expiry unknown",
+      "tense": "none"
+    },
+    "check.ttl_unknown": {
+      "text": "unknown",
+      "tense": "none"
+    },
+    "check.prefix": {
+      "text": "{tokens} tokens",
+      "tense": "none"
+    },
+    "check.session": {
+      "text": "{requests} requests {dot} read ratio {ratio} {dot} misses {misses}",
+      "tense": "past"
+    },
+    "check.session_unknown": {
+      "text": "no native session data",
+      "tense": "none"
+    },
+    "check.last_miss": {
+      "text": "last miss {time}: {causes}",
+      "tense": "past"
+    },
+    "check.pending_none": {
+      "text": "none",
+      "tense": "none"
+    },
+    "check.pending_event": {
+      "text": "{event} ({impact})",
+      "tense": "none"
+    },
+    "check.next_turn_usd": {
+      "text": "warm {approx} {warm} {dot} cold {approx} {cold}",
+      "tense": "future"
+    },
+    "check.next_turn_tokens": {
+      "text": "{tokens} tokens re-cached if cold",
+      "tense": "future"
+    },
+    "check.next_turn_unknown": {
+      "text": "cost unknown for this model; {tokens} tokens re-cached if cold",
+      "tense": "future"
+    },
+    "check.price_note": {
+      "text": "{label}",
+      "tense": "none"
+    },
+    "check.plan_share": {
+      "text": "warm {approx} {warm} {dot} cold {approx} {cold} [estimated]",
+      "tense": "future"
+    },
+    "check.plan_share_learning": {
+      "text": "learning ({n}/3 windows)",
+      "tense": "none"
+    },
+    "check.lever": {
+      "text": "{mark} {name}  now {now} {dot} next {turns} turns {horizon}",
+      "tense": "future"
+    },
+    "check.lever_now_only": {
+      "text": "{mark} {name}  now {now}",
+      "tense": "future"
+    },
+    "check.recommend": {
+      "text": "{arrow} {text}",
+      "tense": "none"
+    },
+    "check.probe_hint": {
+      "text": "--probe costs {approx} {warm} if warm, {approx} {cold} if cold, and leaves the cache warm either way.",
+      "tense": "future"
+    },
+    "check.expiry": {
+      "text": "Claude Code {native} {dot} Token Shield {shield} {dot} drift {drift}",
+      "tense": "none"
+    },
+    "check.timeline_head": {
+      "text": "start     gap      read     write    input   outcome",
+      "tense": "none"
+    },
+    "check.calibration_prior": {
+      "text": "priors only (n={n}, LOW evidence)",
+      "tense": "none"
+    },
+    "check.calibration_learned": {
+      "text": "calibrated on {n} requests",
+      "tense": "none"
+    },
+    "check.change": {
+      "text": "{field}: {from} {arrow} {to}",
+      "tense": "none"
+    },
+    "check.change_event": {
+      "text": "pending: {event}",
+      "tense": "none"
+    },
+    "check.no_changes": {
+      "text": "no changes between the last two requests and nothing pending",
+      "tense": "none"
+    },
+    "check.miss_causes": {
+      "text": "Claude Code's diagnosis of the last miss: {causes}",
+      "tense": "past"
+    },
+    "check.stale": {
+      "text": "stale: native data {seconds}s old",
+      "tense": "none"
+    },
+    "check.unknown_value": {
+      "text": "unknown",
+      "tense": "none"
+    },
+    "past.partial": {
+      "text": "partial",
+      "tense": "past"
+    },
+    "past.cold_start": {
+      "text": "first write",
+      "tense": "past"
+    },
+    "field.model": {
+      "text": "model",
+      "tense": "none"
+    },
+    "field.effort": {
+      "text": "effort",
+      "tense": "none"
+    },
+    "field.speed": {
+      "text": "speed",
+      "tense": "none"
+    },
+    "field.ttl": {
+      "text": "ttl",
+      "tense": "none"
+    },
+    "cause.tools_changed": {
+      "text": "tools changed",
+      "tense": "past"
+    },
+    "cause.system_prompt_changed": {
+      "text": "system prompt changed",
+      "tense": "past"
+    },
+    "cause.ttl_expired_5m": {
+      "text": "5-minute TTL expired",
+      "tense": "past"
+    },
+    "cause.ttl_expired_1h": {
+      "text": "1-hour TTL expired",
+      "tense": "past"
+    },
+    "cause.likely_server_side": {
+      "text": "likely server-side (Claude Code's guess)",
+      "tense": "past"
+    },
+    "check.cli_gap": {
+      "text": "tshield reads Claude Code's snapshot and the recorded history only; events the mod sees live since the last request (model, effort or fast-mode switches, plugin reloads) are not included here.",
+      "tense": "none"
+    },
+    "band.EXPIRING": {
+      "text": "Token Shield {dot} cache warm until {time}; send before then, or the next prompt re-caches {tokens} tokens{cost}.",
+      "tense": "future"
+    },
+    "band.COLD": {
+      "text": "Token Shield {dot} cache cold; the next prompt re-caches {tokens} tokens{cost}.",
+      "tense": "future"
+    },
+    "band.INVALIDATED": {
+      "text": "Token Shield {dot} {cause} invalidated the cache; the next prompt re-caches {tokens} tokens{cost}.",
+      "tense": "future"
+    },
+    "band.cost": {
+      "text": " ({approx} {cost})",
+      "tense": "none"
+    },
+    "band.advice": {
+      "text": "  {arrow} {text}",
+      "tense": "none"
+    },
+    "command.description": {
+      "text": "Token Shield: the prompt cache's state, costs and levers (--verbose, --diff, --probe, history, keepalive, ttl, setup, forget)",
+      "tense": "none"
+    },
+    "command.unknown_option": {
+      "text": "Token Shield: unknown /cache-check option {option}. Try --verbose, --diff or setup.",
+      "tense": "none"
+    },
+    "command.off": {
+      "text": "Token Shield: cache features are off ({reason}).",
+      "tense": "none"
+    },
+    "command.mid_turn": {
+      "text": "Token Shield: the cache check is in the Token Shield pane while the turn runs.",
+      "tense": "none"
+    },
+    "pane.title": {
+      "text": "Token Shield",
+      "tense": "none"
+    },
+    "levers.title": {
+      "text": "Token Shield levers:",
+      "tense": "none"
+    },
+    "levers.fill": {
+      "text": "Puts {command} in the prompt; press Enter to run it.",
+      "tense": "none"
+    },
+    "setup.confirm": {
+      "text": "Token Shield {dot} set up the statusline bridge? It keeps your current statusline and shows the cache segment beside it.",
+      "tense": "none"
+    },
+    "setup.no_binary": {
+      "text": "Token Shield: the statusline bridge can't be set up, because {reason}.",
+      "tense": "none"
+    },
+    "companions.not_found": {
+      "text": "{path} isn't there: rebuild it or reinstall Token Shield, then restart Claude Code",
+      "tense": "none"
+    },
+    "companions.not_runnable": {
+      "text": "{path} is there but didn't run: rebuild it or reinstall Token Shield, then restart Claude Code",
+      "tense": "none"
+    },
+    "companions.no_platform": {
+      "text": "Token Shield has no tshield build for this machine ({platform})",
+      "tense": "none"
+    },
+    "companions.unchecked": {
+      "text": "Token Shield couldn't look for tshield when the session started: restart Claude Code to try again",
+      "tense": "none"
+    },
+    "setup.done": {
+      "text": "Token Shield: the statusline bridge is set up.",
+      "tense": "none"
+    },
+    "setup.failed": {
+      "text": "Token Shield: setup didn't complete: {reason}",
+      "tense": "none"
+    },
+    "setup.cancelled": {
+      "text": "Token Shield: setup cancelled; nothing was changed.",
+      "tense": "none"
+    },
+    "button.confirm": {
+      "text": "Confirm",
+      "tense": "none"
+    },
+    "button.cancel": {
+      "text": "Cancel",
+      "tense": "none"
+    },
+    "lever.failed": {
+      "text": "Token Shield: {command} didn't run ({reason}); nothing was changed.",
+      "tense": "none"
+    },
+    "lever.confirm_clear": {
+      "text": "CONFIRM?",
+      "tense": "none"
+    },
+    "setting.confirm": {
+      "text": "Token Shield {dot} set {key} to {value} in your user settings ({file})?",
+      "tense": "none"
+    },
+    "setting.done": {
+      "text": "Token Shield: {key} is now {value} in {file}.",
+      "tense": "none"
+    },
+    "setting.changed": {
+      "text": "Token Shield: {file} changed after it was shown, so nothing was written. Run the lever again to see it as it is now.",
+      "tense": "none"
+    },
+    "setting.paste": {
+      "text": "Token Shield: couldn't write {file} ({reason}). To make the change yourself, add {snippet}",
+      "tense": "none"
+    },
+    "setting.cancelled": {
+      "text": "Token Shield: setting unchanged.",
+      "tense": "none"
+    },
+    "command.ttl_usage": {
+      "text": "Token Shield: /cache-check ttl [--since 30d] shows the TTL advisor; /cache-check ttl 5m|1h [--subagent] sets the TTL after you confirm.",
+      "tense": "none"
+    },
+    "detail.COLD": {
+      "text": "expired at {time}",
+      "tense": "past"
+    },
+    "detail.COLD_untimed": {
+      "text": "idle past its TTL",
+      "tense": "past"
+    },
+    "detail.INVALIDATED": {
+      "text": "{cause} invalidated it",
+      "tense": "past"
+    },
+    "driver.resume": {
+      "text": "resumed or forked session: timing from the last response and the last recorded TTL",
+      "tense": "none"
+    },
+    "probe.confirm": {
+      "text": "Token Shield {dot} probe now? It re-sends the cached prefix ({tokens} tokens) with a one-line prompt: {approx} {warm} if warm, {approx} {cold} if cold, and the cache is warm afterwards either way.",
+      "tense": "future"
+    },
+    "probe.decline_lost": {
+      "text": "Token Shield: no probe: the cache is already lost, so a probe would just pay the rebuild. Add --force to probe anyway.",
+      "tense": "none"
+    },
+    "probe.decline_hot": {
+      "text": "Token Shield: no probe: the cache is warm with more than 5 minutes left, so a probe would only confirm it. Add --force to probe anyway.",
+      "tense": "none"
+    },
+    "probe.result": {
+      "text": "Token Shield: probe {outcome}: {read} tokens read from cache, {write} written, {uncached} uncached; cost {cost}. Warm until {time}.",
+      "tense": "past"
+    },
+    "probe.nothing": {
+      "text": "Token Shield: no probe was possible: there is no request to fork yet (or the conversation was cleared). Nothing was sent.",
+      "tense": "none"
+    },
+    "probe.failed": {
+      "text": "Token Shield: the probe didn't complete ({reason}); nothing changed.",
+      "tense": "none"
+    },
+    "probe.outcome.HIT": {
+      "text": "hit",
+      "tense": "none"
+    },
+    "probe.outcome.MISS": {
+      "text": "miss",
+      "tense": "none"
+    },
+    "probe.outcome.PARTIAL": {
+      "text": "partial hit",
+      "tense": "none"
+    },
+    "probe.cancelled": {
+      "text": "Token Shield: probe cancelled; nothing was sent.",
+      "tense": "none"
+    },
+    "keepalive.confirm": {
+      "text": "Token Shield {dot} keep the cache warm until {until}, spending at most {budget}? About {n} refreshes at {approx} {each} each, {approx} {total} in all. Sending a prompt stops it.",
+      "tense": "future"
+    },
+    "keepalive.running": {
+      "text": "Token Shield {dot} keeping the cache warm until {until}: {spent} of {budget} spent, next refresh {next}.",
+      "tense": "none"
+    },
+    "keepalive.stopped.prompt": {
+      "text": "Token Shield: keep-alive stopped because you're back; it spent {spent}.",
+      "tense": "past"
+    },
+    "keepalive.stopped.budget": {
+      "text": "Token Shield: keep-alive stopped: the next refresh could pass the {budget} budget; it spent {spent}.",
+      "tense": "past"
+    },
+    "keepalive.stopped.end": {
+      "text": "Token Shield: keep-alive finished at {until}; it spent {spent}.",
+      "tense": "past"
+    },
+    "keepalive.stopped.miss": {
+      "text": "Token Shield: keep-alive stopped: a refresh found the cache already lost; it spent {spent}.",
+      "tense": "past"
+    },
+    "keepalive.stopped.failed": {
+      "text": "Token Shield: keep-alive stopped: a refresh didn't complete ({reason}); it spent {spent}.",
+      "tense": "past"
+    },
+    "keepalive.stopped.user": {
+      "text": "Token Shield: keep-alive stopped; it spent {spent}.",
+      "tense": "past"
+    },
+    "keepalive.usage": {
+      "text": "Token Shield: /cache-check keepalive [until HH:MM | for <minutes>m] [max $<amount>], or keepalive stop.",
+      "tense": "none"
+    },
+    "keepalive.refused_lost": {
+      "text": "Token Shield: no keep-alive: the cache is already lost, so a refresh would pay the rebuild.",
+      "tense": "none"
+    },
+    "keepalive.refused_unpriced": {
+      "text": "Token Shield: no keep-alive: the refresh price isn't known here, so a budget can't be kept.",
+      "tense": "none"
+    },
+    "keepalive.refused_none": {
+      "text": "Token Shield: no keep-alive: no refresh fits before {until} within {budget}.",
+      "tense": "none"
+    },
+    "keepalive.cancelled": {
+      "text": "Token Shield: keep-alive not started.",
+      "tense": "none"
+    },
+    "keepalive.not_running": {
+      "text": "Token Shield: no keep-alive is running.",
+      "tense": "none"
+    },
+    "button.keepalive": {
+      "text": "Keep warm",
+      "tense": "none"
+    },
+    "button.stop": {
+      "text": "Stop",
+      "tense": "none"
+    },
+    "history.title": {
+      "text": "History  {from} {dash} {to} {dot} sessions {sessions} {dot} requests {requests}",
+      "tense": "none"
+    },
+    "history.none": {
+      "text": "No main-conversation requests in this window.",
+      "tense": "none"
+    },
+    "history.recache": {
+      "text": "Re-cache spend  {usd} across {count} ({tokens} tokens)",
+      "tense": "none"
+    },
+    "history.cause_row": {
+      "text": "  {cause}{usd}  {count}",
+      "tense": "none"
+    },
+    "history.avoidable": {
+      "text": "Avoidable       {usd} across {count}",
+      "tense": "none"
+    },
+    "history.unpriced": {
+      "text": "{count} re-caches have no price and are left out of the dollar figures.",
+      "tense": "none"
+    },
+    "history.rows_header": {
+      "text": "When         Session   Model                Outcome  Cause         Tokens      Cost",
+      "tense": "none"
+    },
+    "history.earlier": {
+      "text": "{dash} {count} earlier rows not shown",
+      "tense": "none"
+    },
+    "history.skipped": {
+      "text": "{count} history chunks skipped (unreadable, or from a newer version).",
+      "tense": "none"
+    },
+    "history.avoidable_mark": {
+      "text": "avoidable",
+      "tense": "none"
+    },
+    "history.cause.ttl_expiry": {
+      "text": "TTL expiry",
+      "tense": "none"
+    },
+    "history.cause.switch": {
+      "text": "model, effort or speed switch",
+      "tense": "none"
+    },
+    "history.cause.tools": {
+      "text": "tool change",
+      "tense": "none"
+    },
+    "history.cause.compaction": {
+      "text": "compaction",
+      "tense": "none"
+    },
+    "history.cause.server_side": {
+      "text": "server-side (per Claude Code)",
+      "tense": "none"
+    },
+    "history.cause.unexplained": {
+      "text": "unexplained",
+      "tense": "none"
+    },
+    "history.outcome.HIT": {
+      "text": "hit",
+      "tense": "none"
+    },
+    "history.outcome.MISS": {
+      "text": "miss",
+      "tense": "none"
+    },
+    "history.outcome.PARTIAL": {
+      "text": "partial",
+      "tense": "none"
+    },
+    "history.cause_short.ttl_expiry": {
+      "text": "TTL expiry",
+      "tense": "none"
+    },
+    "history.cause_short.switch": {
+      "text": "switch",
+      "tense": "none"
+    },
+    "history.cause_short.tools": {
+      "text": "tools",
+      "tense": "none"
+    },
+    "history.cause_short.compaction": {
+      "text": "compaction",
+      "tense": "none"
+    },
+    "history.cause_short.server_side": {
+      "text": "server-side",
+      "tense": "none"
+    },
+    "history.cause_short.unexplained": {
+      "text": "unexplained",
+      "tense": "none"
+    },
+    "command.history_usage": {
+      "text": "Token Shield: /cache-check history [--session <id> | --all] [--since 7d | 12h] [--misses], or history --calibration [--since 30d]",
+      "tense": "none"
+    },
+    "calibration.title": {
+      "text": "Calibration  {n} predictions {dot} Brier {brier}",
+      "tense": "none"
+    },
+    "calibration.none": {
+      "text": "No predictions recorded yet: each main request records the one made before it.",
+      "tense": "none"
+    },
+    "calibration.header": {
+      "text": "State        TTL  Band          n  Predicted  Observed  Interval",
+      "tense": "none"
+    },
+    "calibration.brier_title": {
+      "text": "Brier by Claude Code version, model and TTL",
+      "tense": "none"
+    },
+    "calibration.drift": {
+      "text": "Drift: HOT misses at {observed} exceed the stated {stated}; intervals widened until they are back inside.",
+      "tense": "none"
+    },
+    "calibration.priors": {
+      "text": "{n} of {min} HOT predictions so far: the stated rates are still the priors.",
+      "tense": "none"
+    },
+    "calibration.band.over_10m": {
+      "text": "> 10 min",
+      "tense": "none"
+    },
+    "calibration.band.1_10m": {
+      "text": "1{dash}10 min",
+      "tense": "none"
+    },
+    "calibration.band.margin": {
+      "text": "{epsilon} margin",
+      "tense": "none"
+    },
+    "calibration.band.past": {
+      "text": "past",
+      "tense": "none"
+    },
+    "calibration.band.unknown": {
+      "text": "unknown",
+      "tense": "none"
+    },
+    "history.advice": {
+      "text": "Advice          cheapest in hindsight {cheapest} of {n} ({share})",
+      "tense": "past"
+    },
+    "history.advice_none": {
+      "text": "Advice          none judged yet ({unevaluated} with no action to judge)",
+      "tense": "none"
+    },
+    "ttl.title": {
+      "text": "TTL advisor  {from} {dash} {to}",
+      "tense": "none"
+    },
+    "ttl.bucket.main": {
+      "text": "Main conversation",
+      "tense": "none"
+    },
+    "ttl.bucket.subagent": {
+      "text": "Subagents",
+      "tense": "none"
+    },
+    "ttl.gaps": {
+      "text": "{label}  {sessions} sessions {dot} {gaps} idle gaps",
+      "tense": "none"
+    },
+    "ttl.costs": {
+      "text": "  5-minute TTL {approx} {cost5m}   1-hour TTL {approx} {cost1h}   {arrow} {ttl} saves {approx} {savings}",
+      "tense": "none"
+    },
+    "ttl.not_enough": {
+      "text": "  not enough data yet: {sessions} of {minSessions} sessions, {gaps} of {minGaps} idle gaps",
+      "tense": "none"
+    },
+    "ttl.unpriced": {
+      "text": "  some requests have no price, so no recommendation",
+      "tense": "none"
+    },
+    "ttl.name.5m": {
+      "text": "5 minutes",
+      "tense": "none"
+    },
+    "ttl.name.1h": {
+      "text": "1 hour",
+      "tense": "none"
+    },
+    "ttl.billing": {
+      "text": "Subscriptions use the 1-hour TTL within plan usage,",
+      "tense": "none"
+    },
+    "ttl.apply": {
+      "text": "To apply: /cache-check ttl {ttl}{subagent} in Claude Code.",
+      "tense": "none"
+    },
+    "ttl.gap_lengths": {
+      "text": "  under 5 min {a} {dot} 5{dash}60 min {b} {dot} over an hour {c}",
+      "tense": "none"
+    },
+    "ttl.billing_credits": {
+      "text": "and the 5-minute TTL once on usage credits;",
+      "tense": "none"
+    },
+    "ttl.billing_api": {
+      "text": "the setting matters most on an API key or a provider.",
+      "tense": "none"
+    },
+    "history.baseline": {
+      "text": "Baseline        {before}/week avoidable before Token Shield ({weeks} weeks of transcripts), {current}/week since",
+      "tense": "past"
+    },
+    "backfill.done": {
+      "text": "Token Shield: read {files} transcripts: {requests} requests from {sessions} sessions; {unreadable} lines unreadable ({coverage} coverage).",
+      "tense": "past"
+    },
+    "backfill.busy": {
+      "text": "Token Shield: another backfill is running; try again when it finishes.",
+      "tense": "none"
+    },
+    "backfill.offer": {
+      "text": "Token Shield {dot} read your earlier Claude Code transcripts, numbers only, to measure what re-caching cost before Token Shield?",
+      "tense": "future"
+    },
+    "backfill.failed": {
+      "text": "Token Shield: the backfill didn't complete ({reason}).",
+      "tense": "none"
+    },
+    "backfill.cancelled": {
+      "text": "Token Shield: no backfill; run tshield backfill any time.",
+      "tense": "none"
+    },
+    "prune.done": {
+      "text": "Token Shield: removed {removed} sessions of history older than {days} days.",
+      "tense": "past"
+    },
+    "forget.needs_yes": {
+      "text": "Token Shield: forget deletes all stored history, snapshots and backfill; run it again with --yes to go ahead.",
+      "tense": "none"
+    },
+    "forget.done": {
+      "text": "Token Shield: all stored history, snapshots and backfill are deleted.",
+      "tense": "past"
+    },
+    "forget.confirm": {
+      "text": "Token Shield {dot} delete all stored history, snapshots and backfill? This can't be undone.",
+      "tense": "future"
+    },
+    "forget.failed": {
+      "text": "Token Shield: forget didn't complete ({reason}); some history may remain.",
+      "tense": "none"
+    },
+    "forget.no_binary": {
+      "text": "Token Shield: deleting history needs the tshield binary, and {reason}.",
+      "tense": "none"
+    },
+    "forget.cancelled": {
+      "text": "Token Shield: nothing was deleted.",
+      "tense": "none"
+    },
+    "view.tab.map": {
+      "text": "Prefix map",
+      "tense": "none"
+    },
+    "view.tab.runway": {
+      "text": "Runway",
+      "tense": "none"
+    },
+    "view.tab.levers": {
+      "text": "Levers",
+      "tense": "none"
+    },
+    "view.tab.context": {
+      "text": "Context",
+      "tense": "none"
+    },
+    "view.tab.history": {
+      "text": "History",
+      "tense": "none"
+    },
+    "view.tab.check": {
+      "text": "Check",
+      "tense": "none"
+    },
+    "view.map.title": {
+      "text": "Prefix map {dot} the last {n} main requests",
+      "tense": "none"
+    },
+    "view.map.none": {
+      "text": "Prefix map: no main-conversation requests yet.",
+      "tense": "none"
+    },
+    "view.map.legend": {
+      "text": "{read} read from cache   {written} written   {uncached} uncached",
+      "tense": "none"
+    },
+    "view.runway.title": {
+      "text": "Expiry runway {dot} cache {state}",
+      "tense": "none"
+    },
+    "view.runway.now": {
+      "text": "now",
+      "tense": "none"
+    },
+    "view.runway.unknown": {
+      "text": "Expiry runway: the expiry isn't known yet.",
+      "tense": "none"
+    },
+    "view.runway.legend": {
+      "text": "= warn window   ~ {epsilon}{margin}s margin   | expiry",
+      "tense": "none"
+    },
+    "view.runway.costs": {
+      "text": "Act before {time} {approx} {before} {dot} after {approx} {after}",
+      "tense": "none"
+    },
+    "view.levers.title": {
+      "text": "Lever comparator {dot} cost of the next request and what it does later",
+      "tense": "none"
+    },
+    "view.levers.none": {
+      "text": "No lever is recommended over simply continuing.",
+      "tense": "none"
+    },
+    "view.levers.legend": {
+      "text": "{pick} recommended",
+      "tense": "none"
+    },
+    "view.context.title": {
+      "text": "Context composition {dot} {tokens} tokens in the prefix",
+      "tense": "none"
+    },
+    "view.context.none": {
+      "text": "Context composition: not available yet.",
+      "tense": "none"
+    },
+    "view.context.stable": {
+      "text": "stable",
+      "tense": "none"
+    },
+    "view.context.changing": {
+      "text": "changes each turn",
+      "tense": "none"
+    },
+    "view.history.loading": {
+      "text": "History: loading{dash}",
+      "tense": "none"
+    },
+    "view.history.title": {
+      "text": "History dashboard {dot} re-cache spend by cause per day",
+      "tense": "none"
+    },
+    "view.history.legend": {
+      "text": "Causes: {legend}",
+      "tense": "none"
+    },
+    "view.history.gaps": {
+      "text": "Idle gaps between main requests, against the TTL",
+      "tense": "none"
+    },
+    "view.history.ttl_line": {
+      "text": "{dash}{dash} TTL {ttl}",
+      "tense": "none"
+    },
+    "view.history.none": {
+      "text": "No re-caches in this window.",
+      "tense": "none"
+    },
+    "view.map.layers": {
+      "text": "s system+tools {system}  p project {project}  c conversation {conversation}",
+      "tense": "none"
+    },
+    "view.description": {
+      "text": "Token Shield: open a view of the prompt cache (map, runway, levers, context, history)",
+      "tense": "none"
+    },
+    "view.usage": {
+      "text": "Token Shield: /cache-view map|runway|levers|context|history",
+      "tense": "none"
+    },
+    "view.opened": {
+      "text": "Token Shield: the {view} view is open in the Token Shield pane.",
+      "tense": "none"
+    },
+    "view.not_yet": {
+      "text": "The {view} view comes in a later build.",
+      "tense": "none"
+    },
+    "view.context.loading": {
+      "text": "Context composition: counting the prefix{dash}",
+      "tense": "none"
+    },
+    "view.levers.col.lever": {
+      "text": "Lever",
+      "tense": "none"
+    },
+    "view.levers.col.cost": {
+      "text": "Cost now",
+      "tense": "none"
+    },
+    "view.levers.col.effect": {
+      "text": "Effect on later turns",
+      "tense": "none"
+    }
+  }
+}

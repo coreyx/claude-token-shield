@@ -1,0 +1,20 @@
+{
+  "name": "claude-token-shield-dev",
+  "private": true,
+  "description": "Development tooling for Token Shield (the Claude Code implementation). Nothing here ships: the plugin folder has no runtime dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:hooks": "node scripts/check-hooks.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.20.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

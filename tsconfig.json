@@ -1,0 +1,16 @@
+{
+  "//": "Type-checks the engine-independent core and its Vitest tests, with Node types for the tests. The core itself is also checked without Node by plugin/tsconfig.json (with the engine types), which keeps it free of Node APIs.",
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023"],
+    "types": ["node"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "allowJs": true,
+    "skipLibCheck": true
+  },
+  "include": ["plugin/core", "tests", "scripts", "vitest.config.ts"]
+}

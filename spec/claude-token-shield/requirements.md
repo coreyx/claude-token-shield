@@ -2,11 +2,11 @@
 status: approved
 ---
 
-# Requirements Specification: Claude Token Shield
+# Requirements Specification: Token Shield
 
 ## 1. Project Summary
 
-This spec covers the first public release of Claude Token Shield: a Claude Code mod, with a statusline script and a `cts` command-line tool as companions. It does four things:
+This spec covers the first public release of Token Shield: a Claude Code mod, with a statusline script and a `tshield` command-line tool as companions. It does four things:
 
 - Reads Claude Code's native prompt-cache signals and turns them into a trustworthy cache state.
 - Prices every cache lever available at the moment and recommends one.
@@ -191,7 +191,7 @@ Source: derived from the seed `cache-check-command.md` (probe mode), reworked by
 - **7.1**: `--probe` in an `UNCERTAIN` fixture shows both quoted costs and sends nothing until the user confirms.
 - **7.2**: A confirmed probe on a warm cache reports `cache_read_input_tokens` ≥ 95% of the prefix and a new expiry about one TTL later.
 - **7.3**: `--probe` in a `COLD`/`HIGH` fixture is declined with a reason; `--probe --force` proceeds to the confirmation step.
-- **7.4**: `cts check --probe` outside the mod explains that an exact-prefix probe needs the mod and makes no request.
+- **7.4**: `tshield check --probe` outside the mod explains that an exact-prefix probe needs the mod and makes no request.
 
 ### REQ-8: Status segment
 
@@ -236,15 +236,18 @@ Source: derived from `product.md` (journey 2, goal 2) and the analysis design do
 
 - **10.0.1 (Event-Driven)**: When the user starts a model switch while the cache is warm, the system shall show the rebuild cost and any cheaper alternative (for example, a subagent on the other model for a one-off task) before the switch takes effect.
 - **10.0.2 (Event-Driven)**: When the user changes effort on a model without per-message effort, or toggles fast mode, while the cache is warm, the system shall show the rebuild cost before the next request.
-- **10.0.3 (Ubiquitous)**: The system shall leave Claude Code's own warm-cache confirmation as it is, neither replacing nor suppressing it, and shall show its own information alongside it.
+- **10.0.3 (Ubiquitous)**: Except as 10.0.6 allows, the system shall leave Claude Code's own warm-cache confirmation as it is, neither replacing nor suppressing it, and shall show its own information alongside it.
 - **10.0.4 (Ubiquitous)**: The system shall label everything it adds around a native prompt or message as coming from Token Shield, so the user can always tell Claude Code's text from Token Shield's.
 - **10.0.5 (State-Driven)**: While the cache is already cold, the system shall not warn about an invalidating action.
+- **10.0.6 (Optional Feature)**: Where the switch confirmation is turned on, when the user starts a model switch while the cache is warm and the rebuild cost reaches the threshold, the system shall ask Claude Code to confirm the switch and shall put the rebuild cost, labelled as Token Shield's, in that confirmation. It shall never approve or refuse a switch on the user's behalf.
 
 #### Acceptance Criteria
 - **10.1**: `/model` with a warm 812k cache shows Claude Code's unchanged confirmation and, alongside it, the rebuild cost labelled as Token Shield's, before the switch takes effect.
 - **10.2**: `/model` with a cold cache shows no Token Shield warning.
 - **10.3**: An effort change on Opus 5.5 with a subscription shows no warning; on Sonnet 5 it shows the cost.
 - **10.4**: Every Token Shield toast, band and row shown during a switch carries the Token Shield name or mark.
+- **10.5**: With the switch confirmation on, `/model` and the model picker, with a warm cache whose rebuild cost reaches the threshold, show Claude Code's confirmation containing the Token Shield-labelled rebuild cost, and the switch happens only if the user confirms.
+- **10.6**: With the switch confirmation off (the default), or with a cold cache or a rebuild cost under the threshold, Token Shield adds no confirmation step to a switch.
 
 ### REQ-11: Resume guidance
 
@@ -388,19 +391,19 @@ Source: derived from the analysis design doc (§3.2) and the surface decision (m
 - **18.1**: With the mod disabled, the statusline command shows the segment for a `HOT` fixture payload.
 - **18.2**: Wrapping an existing command shows both outputs, the existing one unchanged.
 
-### REQ-19: `cts` command-line tool
+### REQ-19: `tshield` command-line tool
 
 **User Story**: As a power user, I want to check the cache and history from any terminal and from scripts, so that I can use Token Shield outside the session view.
 
 Source: derived from the analysis design doc (§3.2, §8.1).
 
-- **19.0.1 (Ubiquitous)**: The system shall provide `cts check`, `cts history` and `cts calibration` with the same content as the in-session views.
-- **19.0.2 (Ubiquitous)**: The system shall offer `--json` output for every `cts` command.
-- **19.0.3 (Ubiquitous)**: `cts check` shall exit with code 0 (`HOT`), 10 (`EXPIRING`), 20 (`UNCERTAIN`), 30 (`INVALIDATED`), 40 (`COLD`) or 50 (`UNKNOWN`).
+- **19.0.1 (Ubiquitous)**: The system shall provide `tshield check`, `tshield history` and `tshield calibration` with the same content as the in-session views.
+- **19.0.2 (Ubiquitous)**: The system shall offer `--json` output for every `tshield` command.
+- **19.0.3 (Ubiquitous)**: `tshield check` shall exit with code 0 (`HOT`), 10 (`EXPIRING`), 20 (`UNCERTAIN`), 30 (`INVALIDATED`), 40 (`COLD`) or 50 (`UNKNOWN`).
 
 #### Acceptance Criteria
-- **19.1**: `cts check --json` output validates against the published schema.
-- **19.2**: `cts check` exits with the code matching each state's fixture.
+- **19.1**: `tshield check --json` output validates against the published schema.
+- **19.2**: `tshield check` exits with the code matching each state's fixture.
 
 ### REQ-20: Privacy and context hygiene
 
@@ -408,13 +411,13 @@ Source: derived from the analysis design doc (§3.2, §8.1).
 
 Source: derived from `product.md` (Constraints: privacy; Goals 4) and the analysis design doc (§3.3, §8.6).
 
-- **20.0.1 (Ubiquitous)**: No Token Shield surface shall write context: no transcript messages sent to the model, no injected hook context, no command output sent in requests.
+- **20.0.1 (Ubiquitous)**: No Token Shield surface shall write context: no transcript message of its own sent to the model, no injected hook context, and no command output sent in requests. The note Claude Code records in the conversation for every slash command a user types, built-in or plugin, giving the command's name without its arguments or output, is Claude Code's and outside this requirement.
 - **20.0.2 (Ubiquitous)**: The system shall store data only on the user's machine, in a location outside any project directory.
 - **20.0.3 (Ubiquitous)**: The system shall make network requests only for an action the user approved (a probe or keep-alive), and only through Claude Code.
 - **20.0.4 (Ubiquitous)**: The system shall not store prompt text, response text, file contents or tool results.
 
 #### Acceptance Criteria
-- **20.1**: Over a scripted session that exercises every Token Shield surface, total input tokens equal those of the same session with Token Shield disabled, apart from approved probe or keep-alive requests.
+- **20.1**: Over a scripted session that exercises every Token Shield surface, total input tokens equal those of the same session with Token Shield disabled, apart from approved probe or keep-alive requests and Claude Code's note for each Token Shield command typed (its name only, about 40 tokens, carried into each later request), and the session's requests contain no text from any Token Shield output.
 - **20.2**: With network access monitored, Token Shield makes no connection outside approved actions.
 - **20.3**: The store sits under the user's home directory and contains no strings from the session's prompts or responses.
 
@@ -442,7 +445,7 @@ Source: derived from the analysis design doc (§3.3, §11, §12).
 
 Source: derived from the analysis design doc (§8.6).
 
-- **22.0.1 (Ubiquitous)**: The system shall let the user configure: the threshold, the warn windows per TTL, the gate on or off, muted notification levels, price overrides, the glyph set (Unicode or ASCII), and keep-alive defaults.
+- **22.0.1 (Ubiquitous)**: The system shall let the user configure: the threshold, the warn windows per TTL, the gate on or off, the switch confirmation on or off (REQ-10.0.6, default off), muted notification levels, price overrides, the glyph set (Unicode or ASCII), and keep-alive defaults.
 - **22.0.2 (Unwanted Behavior)**: If the configuration contains an invalid value, then the system shall use that setting's default and tell the user which setting was invalid.
 
 #### Acceptance Criteria
@@ -459,5 +462,6 @@ Resolved 2026-11-25:
 - Keep-alive is a standing opt-in with an end time and a budget, with no per-refresh confirmation (REQ-15).
 - The plan-share estimate is included, tagged `[estimated]` (REQ-3.0.2).
 - Claude Code's own switch confirmation is kept unchanged, and Token Shield's added information is labelled as its own (REQ-10.0.3, 10.0.4).
+- Revised 2026-11-26 after the engine spikes ([spikes.md](./spikes.md)): an opt-in switch confirmation may put the rebuild cost inside Claude Code's confirmation, off by default (REQ-10.0.6).
 - The behavior to absorb from `session-info` is the compact and clear controls (REQ-17).
 - `session-info` keeps its own `/COMPACT` and `/CLEAR` buttons; both mods offer the controls.
