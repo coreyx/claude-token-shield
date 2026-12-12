@@ -46,7 +46,7 @@ export function renderRunway(a: Assessment, cost: NextTurnCost | null, width: nu
     ` ${axis.join('')}`,
     ` ${nowLine}`,
     ` ${labels.join('').trimEnd()}`,
-    t('view.runway.legend', { margin: Math.round(a.marginSec) }),
+    t('view.runway.legend', { warm: o.glyphs.rule, margin: Math.round(a.marginSec) }),
   ];
   if (cost?.usd !== null && cost?.usd !== undefined) {
     lines.push(t('view.runway.costs', { time: expiryLabel, before: formatUsd(cost.usd.warm), after: formatUsd(cost.usd.cold) }));

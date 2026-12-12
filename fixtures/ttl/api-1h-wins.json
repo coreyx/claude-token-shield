@@ -1551,6 +1551,6 @@
         "savingsUsd": null
       }
     },
-    "text": "TTL advisor  01-01 12:00 – 01-31 12:00\n\nMain conversation  12 sessions · 48 idle gaps\n  under 5 min 0 · 5–60 min 36 · over an hour 12\n  5-minute TTL ≈ $121.92   1-hour TTL ≈ $44.24   → 1 hour saves ≈ $77.69\n\nSubagents  12 sessions · 12 idle gaps\n  under 5 min 12 · 5–60 min 0 · over an hour 0\n  not enough data yet: 12 of 10 sessions, 12 of 20 idle gaps\n\nSubscriptions use the 1-hour TTL within plan usage,\nand the 5-minute TTL once on usage credits;\nthe setting matters most on an API key or a provider."
+    "text": "TTL advisor  01-01 12:00 – 01-31 12:00\n\nMain conversation  12 sessions · 48 idle gaps\n  under 5 min 0 · 5–60 min 36 · over an hour 12\n  5-minute TTL ≈ $121.92   1-hour TTL ≈ $44.24   → 1 hour saves ≈ $77.69\n\nSubagents  12 sessions · 12 idle gaps\n  under 5 min 12 · 5–60 min 0 · over an hour 0\n  not enough data yet: 12 of 20 idle gaps needed\n\nSubscriptions use the 1-hour TTL within plan usage,\nand the 5-minute TTL once on usage credits;\nthe setting matters most on an API key or a provider."
   }
 }

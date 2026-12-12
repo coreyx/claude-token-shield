@@ -163,7 +163,14 @@ func RenderTTLAdvice(a summary.TTLAdvice, w int, o Options) string {
 		case b.Sessions >= summary.MinSessions && b.GapCount >= summary.MinGaps:
 			lines = append(lines, t("ttl.unpriced", nil))
 		default:
-			lines = append(lines, t("ttl.not_enough", map[string]string{"sessions": itoa(b.Sessions), "minSessions": itoa(summary.MinSessions), "gaps": itoa(b.GapCount), "minGaps": itoa(summary.MinGaps)}))
+			// Name only the minimums still unmet, as in plugin/core/render/history.ts.
+			key := "ttl.not_enough"
+			if b.Sessions >= summary.MinSessions {
+				key = "ttl.not_enough_gaps"
+			} else if b.GapCount >= summary.MinGaps {
+				key = "ttl.not_enough_sessions"
+			}
+			lines = append(lines, t(key, map[string]string{"sessions": itoa(b.Sessions), "minSessions": itoa(summary.MinSessions), "gaps": itoa(b.GapCount), "minGaps": itoa(summary.MinGaps)}))
 		}
 	}
 	lines = append(lines, "", t("ttl.billing", nil), t("ttl.billing_credits", nil), t("ttl.billing_api", nil))

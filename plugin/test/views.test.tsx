@@ -60,7 +60,7 @@ test('/cache-view opens the pane on the prefix map, with tabs to move between vi
   await seen.clock.advance(120_000)
   await turn($, 't2')
   const answer = await $.command.run(view(''))
-  expect(answer).toEqual({ text: 'Token Shield: the Prefix map view is open in the Token Shield pane.', isTextDisplayOnly: true })
+  expect(answer).toEqual({ text: 'Token Shield: the Prefix map view is open in the pane.', isTextDisplayOnly: true })
   expect(opened).toEqual(['token-shield'])
   for (const width of [80, 120]) {
     const pane = await $.ui.mount(PANE(width))

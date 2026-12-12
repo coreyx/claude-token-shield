@@ -1251,7 +1251,15 @@
       "tense": "none"
     },
     "ttl.not_enough": {
-      "text": "  not enough data yet: {sessions} of {minSessions} sessions, {gaps} of {minGaps} idle gaps",
+      "text": "  not enough data yet: {sessions} of {minSessions} sessions and {gaps} of {minGaps} idle gaps needed",
+      "tense": "none"
+    },
+    "ttl.not_enough_sessions": {
+      "text": "  not enough data yet: {sessions} of {minSessions} sessions needed",
+      "tense": "none"
+    },
+    "ttl.not_enough_gaps": {
+      "text": "  not enough data yet: {gaps} of {minGaps} idle gaps needed",
       "tense": "none"
     },
     "ttl.unpriced": {
@@ -1387,7 +1395,7 @@
       "tense": "none"
     },
     "view.runway.legend": {
-      "text": "= warn window   ~ {epsilon}{margin}s margin   | expiry",
+      "text": "{warm} warm   = warn window   ~ {epsilon}{margin}s margin   | expiry",
       "tense": "none"
     },
     "view.runway.costs": {
@@ -1459,7 +1467,7 @@
       "tense": "none"
     },
     "view.opened": {
-      "text": "Token Shield: the {view} view is open in the Token Shield pane.",
+      "text": "Token Shield: the {view} view is open in the pane.",
       "tense": "none"
     },
     "view.not_yet": {
