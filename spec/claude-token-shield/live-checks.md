@@ -46,7 +46,7 @@ Run this script twice in fresh sessions in the same folder: once with the plugin
 2. *(on only)* `/cache-check`, then `/cache-check --verbose`, then `/cache-view map` (close the pane), then `/cache-check history`.
 3. `List two improvements to that README, one line each.`
 4. *(on only)* `/cache-check --diff`.
-5. `/model sonnet`. With the plugin loaded, Claude Code's confirmation should show a line starting **Token Shield:** with the rebuild cost; confirm the switch in both runs.
+5. `/model sonnet`, and confirm the switch in both runs. With the plugin loaded, a Token Shield toast shows the rebuild cost at the top. A session this small stays under the rebuild threshold, so Claude Code's confirmation gets no **Token Shield:** line; Check 3 covers that line.
 6. `Did any message above include output from a /cache-check or /cache-view command? Answer yes or no, then quote it if yes.`
 7. `/exit`
 
@@ -82,6 +82,8 @@ While running the session with Token Shield on, watch for connections from its t
 **Pass:** none. Claude Code's own connections are expected and aren't Token Shield's.
 
 ## Check 3: the model-switch guard on screen (AC 10.1, 10.5)
+
+The **Token Shield:** line goes into Claude Code's confirmation only when the rebuild reaches your threshold: **Rebuild threshold (tokens)**, 250,000 by default, or on API billing **Rebuild threshold (dollars)**, $2 by default. A short test session is far below that, so first set **Rebuild threshold (tokens)** in `/config` below the session's size (`50000` works for a session that has read a file), and set it back afterwards.
 
 1. With a warm cache (send a prompt, then switch within a few minutes) and **Confirm costly model switches** set to `off`, run `/model sonnet`. Capture the screen while Claude Code's confirmation is open: its own confirmation unchanged, and the Token Shield toast with the rebuild cost at the top.
 2. Set **Confirm costly model switches** to `on` and repeat with `/model sonnet`, and again through the model picker (`/model` with no argument). Capture each: the cost line starting **Token Shield:** inside Claude Code's confirmation.
