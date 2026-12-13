@@ -175,5 +175,19 @@ export const CASES: readonly CaseInput[] = [
     defaultModel: 'claude-opus-5-5',
     facts: [{ kind: 'resume', resume: { ts: at(15, 52), source: 'fork', secondsSinceLastResponse: 600, contextTokens: 812470, likelyExpired: false } }],
   },
+  // Resumed after a replayed history (REQ-11): the resume's own timing wins when its last
+  // response is well after the last recorded request; a matching one keeps the request.
+  {
+    ...base,
+    name: 'resume-after-stale-history',
+    now: at(15, 52, 2),
+    facts: [...requests(), { kind: 'resume', resume: { ts: at(15, 52), source: 'resume', secondsSinceLastResponse: 60, contextTokens: 812470, likelyExpired: false, ttl: '1h' } }],
+  },
+  {
+    ...base,
+    name: 'resume-matching-history',
+    now: at(15, 52, 2),
+    facts: [...requests(), { kind: 'resume', resume: { ts: at(15, 52), source: 'resume', secondsSinceLastResponse: 715, contextTokens: 812470, likelyExpired: false, ttl: '1h' } }],
+  },
   { ...base, name: 'no-bridge-verbose', now: at(15, 52, 2), mode: 'verbose', defaultModel: 'claude-opus-5-5', facts: requests() },
 ]

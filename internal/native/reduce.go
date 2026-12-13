@@ -86,8 +86,33 @@ func Reduce(s State, f Fact) State {
 	case f.Resume != nil:
 		r := *f.Resume
 		s.Resume = &r
+		// A touch older than Claude Code's own last response came from a stale
+		// history; the resume's timing replaces it.
+		if TouchPredatesResume(s.LastTouch, r) {
+			s.LastTouch = nil
+		}
 	}
 	return s
+}
+
+// resumeSlackMs is how far a resume's last response may follow a recorded
+// request's end and still be that request's, as RESUME_SLACK_MS in
+// plugin/core/model/reduce.ts.
+const resumeSlackMs = 60_000
+
+// TouchPredatesResume reports whether Claude Code's last response, as a
+// resume reports it, came well after the model's last request: the history
+// replayed at start missed requests, so its timing is stale.
+func TouchPredatesResume(touch *Request, r Resume) bool {
+	if touch == nil || r.SecondsSinceLastResponse == nil {
+		return false
+	}
+	lastResponse := r.Ts - *r.SecondsSinceLastResponse*1000
+	end := touch.TsStart
+	if touch.DurationMs != nil {
+		end += *touch.DurationMs
+	}
+	return lastResponse > end+resumeSlackMs
 }
 
 // applySnapshot keeps the newest snapshot and records a TTL change between

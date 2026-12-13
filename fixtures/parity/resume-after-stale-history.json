@@ -1,0 +1,214 @@
+{
+  "tzOffsetMin": 0,
+  "env": {
+    "provider": "firstParty",
+    "toolSearch": true,
+    "experimentalBetasDisabled": false
+  },
+  "mode": "default",
+  "width": 100,
+  "glyphs": "unicode",
+  "name": "resume-after-stale-history",
+  "now": 1767282722000,
+  "facts": [
+    {
+      "kind": "request",
+      "request": {
+        "id": "req-1767276131000",
+        "lane": "main",
+        "tsStart": 1767276131000,
+        "tsStartTier": "measured",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "ttl": "1h",
+        "usage": {
+          "input": 500,
+          "read": 0,
+          "write5m": 0,
+          "write1h": 40000,
+          "output": 600
+        },
+        "source": "mod"
+      }
+    },
+    {
+      "kind": "request",
+      "request": {
+        "id": "req-1767276220000",
+        "lane": "main",
+        "tsStart": 1767276220000,
+        "tsStartTier": "measured",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "ttl": "1h",
+        "usage": {
+          "input": 500,
+          "read": 40000,
+          "write5m": 0,
+          "write1h": 6000,
+          "output": 600
+        },
+        "source": "mod"
+      }
+    },
+    {
+      "kind": "request",
+      "request": {
+        "id": "req-1767280367000",
+        "lane": "main",
+        "tsStart": 1767280367000,
+        "tsStartTier": "measured",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "ttl": "1h",
+        "usage": {
+          "input": 500,
+          "read": 46000,
+          "write5m": 0,
+          "write1h": 300000,
+          "output": 600
+        },
+        "source": "mod"
+      }
+    },
+    {
+      "kind": "request",
+      "request": {
+        "id": "req-1767282002000",
+        "lane": "main",
+        "tsStart": 1767282002000,
+        "tsStartTier": "measured",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "ttl": "1h",
+        "usage": {
+          "input": 500,
+          "read": 346000,
+          "write5m": 0,
+          "write1h": 3000,
+          "output": 600
+        },
+        "source": "mod"
+      }
+    },
+    {
+      "kind": "resume",
+      "resume": {
+        "ts": 1767282720000,
+        "source": "resume",
+        "secondsSinceLastResponse": 60,
+        "contextTokens": 812470,
+        "likelyExpired": false,
+        "ttl": "1h"
+      }
+    }
+  ],
+  "expect": {
+    "view": {
+      "v": 1,
+      "mode": "default",
+      "at": 1767282722000,
+      "state": "HOT",
+      "pHit": 0.995,
+      "interval": [
+        0.985,
+        0.9975
+      ],
+      "confidence": "MEDIUM",
+      "lowEvidence": true,
+      "stale": false,
+      "unknownReason": null,
+      "ttl": {
+        "value": "1h",
+        "tier": "inferred"
+      },
+      "expiresAt": {
+        "value": 1767286260000,
+        "tier": "inferred"
+      },
+      "remainingSec": 3538,
+      "expiry": {
+        "native": null,
+        "shield": null,
+        "driftSec": null
+      },
+      "prefixTokens": {
+        "value": 812470,
+        "tier": "inferred"
+      },
+      "lastRequest": null,
+      "session": {
+        "requests": null,
+        "hitRatio": null,
+        "misses": null,
+        "lastMiss": null
+      },
+      "pending": [],
+      "cost": null,
+      "billing": "api",
+      "levers": [],
+      "recommendation": {
+        "lever": "none",
+        "reasonKey": "recommend.none.hot",
+        "params": {
+          "expiresAt": 1767286260000
+        },
+        "probeHint": false
+      },
+      "drivers": [
+        {
+          "key": "driver.ttl",
+          "params": {
+            "ttl": "1h",
+            "source": "request"
+          },
+          "tier": "measured"
+        },
+        {
+          "key": "driver.expiry",
+          "params": {
+            "source": "shield"
+          },
+          "tier": "inferred"
+        },
+        {
+          "key": "driver.remaining",
+          "params": {
+            "seconds": 3538,
+            "margin": 45
+          },
+          "tier": "inferred"
+        },
+        {
+          "key": "driver.pending_none",
+          "params": {},
+          "tier": "measured"
+        },
+        {
+          "key": "driver.native_unavailable",
+          "params": {},
+          "tier": "measured"
+        },
+        {
+          "key": "driver.resume",
+          "params": {},
+          "tier": "inferred"
+        },
+        {
+          "key": "driver.eps",
+          "params": {
+            "eps": 0.005,
+            "n": 0,
+            "evidence": "low"
+          },
+          "tier": "estimated"
+        }
+      ],
+      "timeline": null,
+      "diff": null
+    },
+    "segment": "● cache HOT · 812k · warm until 16:51",
+    "check": "Cache  HOT  · expected read ≥ 99% (98.5%–99.8%) · confidence MEDIUM\n────────────────────────────────────────────────────────────────────────────────────────────────────\nLast request   none yet\nTTL            1 hour → warm until 16:51\nPrefix         812,470 tokens\nSession        no native session data\nPending        none\n\n→ No action needed: warm until 16:51.",
+    "exitCode": 0
+  }
+}

@@ -5,7 +5,7 @@
  */
 
 import { valueOf } from './snapshot';
-import type { EventRecord, Fact, NativeSnapshot, RequestRecord, SessionState } from './types';
+import type { EventRecord, Fact, NativeSnapshot, RequestRecord, ResumeInfo, SessionState } from './types';
 import { EVENT_LOG_LIMIT, REQUEST_LOG_LIMIT } from './types';
 
 /** The state of a session nothing has been observed in yet. */
@@ -29,7 +29,9 @@ export function reduce(state: SessionState, fact: Fact): SessionState {
     case 'event':
       return addEvent(state, fact.event);
     case 'resume':
-      return { ...state, resume: fact.resume };
+      // A touch older than Claude Code's own last response came from a stale
+      // history; the resume's timing replaces it.
+      return { ...state, resume: fact.resume, lastTouch: touchPredatesResume(state.lastTouch, fact.resume) ? null : state.lastTouch };
   }
 }
 
@@ -91,4 +93,41 @@ function addEvent(state: SessionState, event: EventRecord): SessionState {
 /** Keeps the newest `limit` entries. */
 function bounded<T>(items: readonly T[], limit: number): readonly T[] {
   return items.length > limit ? items.slice(items.length - limit) : items;
+}
+
+/** How far a resume's last response may follow a recorded request's end and still be that request's. */
+const RESUME_SLACK_MS = 60_000;
+
+/**
+ * Whether Claude Code's last response, as a resume reports it, came well
+ * after the last request the model has: the history replayed at start missed
+ * requests (Token Shield wasn't running for them), so its timing is stale.
+ *
+ * @param touch the last request that touched the prefix, if any
+ * @param resume the resume's numbers
+ */
+export function touchPredatesResume(touch: RequestRecord | null, resume: ResumeInfo): boolean {
+  if (touch === null || resume.secondsSinceLastResponse === undefined) return false;
+  const lastResponse = resume.ts - resume.secondsSinceLastResponse * 1000;
+  return lastResponse > touch.tsStart + (touch.durationMs ?? 0) + RESUME_SLACK_MS;
+}
+
+/**
+ * The facts a session's own history replays into a fresh model, oldest
+ * first. A session continued in a new Claude Code process (`claude
+ * --resume`, or a desktop session taken to the terminal) starts the mod
+ * with nothing in memory; replaying its recorded requests and events lets
+ * the assessor see that the cache went cold, instead of UNKNOWN, which the
+ * gate never holds. An event recorded at the same moment as a request goes
+ * first, since it happened before that request.
+ *
+ * @param requests the session's recorded requests
+ * @param events the session's recorded events
+ */
+export function historyFacts(requests: readonly RequestRecord[], events: readonly EventRecord[]): Fact[] {
+  const timed: { readonly at: number; readonly order: number; readonly fact: Fact }[] = [
+    ...events.map(event => ({ at: event.ts, order: 0, fact: { kind: 'event', event } as const })),
+    ...requests.map(request => ({ at: request.tsStart, order: 1, fact: { kind: 'request', request } as const })),
+  ];
+  return timed.sort((a, b) => a.at - b.at || a.order - b.order).map(t => t.fact);
 }

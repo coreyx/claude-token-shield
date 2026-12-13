@@ -28,6 +28,21 @@ test('a fresh install holds a prompt in the COLD fixture and shows $6.50 (AC 12.
   expect(r.text).toBeUndefined()
 })
 
+test('a resumed session is held from its own history when the cache has gone cold', async ($, on) => {
+  // The live check: a session continued in the terminal three hours on met an
+  // empty model, read as UNKNOWN, and its first prompt rebuilt 145,244 tokens unheld.
+  const seen = engine(on)
+  const request = {
+    id: 'r1:0', lane: 'main', tsStart: T0 - 3 * 3_600_000, tsStartTier: 'measured', durationMs: 900, model: 'claude-opus-5-5', speed: 'standard', ttl: '1h',
+    usage: { input: 2, read: 0, write5m: 0, write1h: 812_470, output: 300 }, source: 'mod',
+  }
+  const chunk = { v: 1, session_id: SESSION, seq: 0, records: [{ type: 'request', request }] }
+  seen.files.set(`/plugin-data/history/${SESSION}/000000.json`, { text: JSON.stringify(chunk), mtimeMs: T0 })
+  await $.session.start(START)
+  const r = await $.prompt.submit(prompt(TYPED))
+  expect(r.drop).toMatch(/^Token Shield: cache COLD \(expired at \d\d:\d\d\)\. This prompt is expected to re-cache [\d,]+ tokens/)
+})
+
 test('in the terminal a hold leaves the box to Claude Code, which gives the prompt back itself', async ($, on) => {
   const seen = engine(on, { recordFills: true })
   placeSnapshot(seen, false)
