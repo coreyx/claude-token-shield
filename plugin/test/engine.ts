@@ -21,6 +21,8 @@ export interface Seen {
   files: Map<string, { text: string; mtimeMs: number }>
   runs: string[][]
   statuses: (string | undefined)[]
+  /** What the plugin put in the prompt box, in order. */
+  fills: { text: string; mode?: string }[]
   clock: MockClock
 }
 
@@ -32,6 +34,10 @@ export interface EngineOptions {
   binary?: boolean
   /** A file sits at the binary's path but doesn't run, as a broken build would. */
   brokenBinary?: boolean
+  /** The surfaces the session draws on; the terminal unless a test says otherwise. */
+  surfaces?: readonly ('terminal' | 'desktop' | 'vscode' | 'mobile')[]
+  /** Answer $.prompt.fill and record it in `fills`; off where a test answers it itself. */
+  recordFills?: boolean
   env?: Record<string, string>
   model?: string
   now?: number
@@ -55,7 +61,7 @@ export function norm(path: string): string {
 export function engine(on: On, o: EngineOptions = {}): Seen {
   const clock = mock.clock(on, { now: o.now ?? T0 })
   mock.env(on, o.env ?? {})
-  const seen: Seen = { toasts: [], toastTimeouts: [], logs: [], files: new Map(), runs: [], statuses: [], clock }
+  const seen: Seen = { toasts: [], toastTimeouts: [], logs: [], files: new Map(), runs: [], statuses: [], fills: [], clock }
   const data: Record<string, string> = { 'prices.json': PRICES_JSON, 'rules.json': o.rules ?? RULES_JSON, 'strings.en.json': STRINGS_JSON }
   on('fs.read', (_, e) => {
     const p = norm(e.path)
@@ -105,6 +111,13 @@ export function engine(on: On, o: EngineOptions = {}): Seen {
   })
   on('session.version', () => ({ value: { version: o.version ?? '2.1.332', base: o.version ?? '2.1.332' } }))
   on('session.machine', () => ({ value: { sysname: 'Linux', release: '6.8.0', machine: 'x86_64', packageManagers: [], runtimes: [] } }))
+  on('session.surfaces', () => ({ value: [...(o.surfaces ?? ['terminal'])] }))
+  if (o.recordFills === true) {
+    on('prompt.fill', (_, e) => {
+      seen.fills.push({ text: e.text, ...(e.mode !== undefined ? { mode: e.mode } : {}) })
+      return { isFilled: true }
+    })
+  }
   on('session.id', () => ({ value: SESSION }))
   on('session.model', () => ({ value: o.model ?? 'claude-opus-5-5' }))
   on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: '/plugin-data' } }))

@@ -166,8 +166,9 @@ func Assess(s native.State, now float64, p Params) Assessment {
 	} else if touch != nil {
 		model = touch.Model
 	}
-	pending := make([]Pending, 0, len(s.Pending))
-	for _, e := range s.Pending {
+	effective := EffectivePending(s.Pending)
+	pending := make([]Pending, 0, len(effective))
+	for _, e := range effective {
 		pending = append(pending, Pending{Event: e, Impact: EventImpact(e, r, p.Env, model)})
 	}
 
@@ -438,4 +439,33 @@ func contains(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// EffectivePending is the pending events that still matter at the next
+// request, as effectivePending in plugin/core/assess/events.ts: model
+// switches with nothing sent between them net out, since the next request
+// sees only the model it ends on. When the last switch lands back on the
+// model the first one left, every model switch is dropped; otherwise all are
+// kept. Other events stand as they are.
+func EffectivePending(pending []native.Event) []native.Event {
+	var first, last *native.Event
+	for i := range pending {
+		if pending[i].Kind == "model_switch" {
+			if first == nil {
+				first = &pending[i]
+			}
+			last = &pending[i]
+		}
+	}
+	if first == nil || first.Detail == nil || last.Detail == nil || first.Detail.From == "" || last.Detail.To == "" ||
+		native.BaseModelID(first.Detail.From) != native.BaseModelID(last.Detail.To) {
+		return pending
+	}
+	kept := make([]native.Event, 0, len(pending))
+	for _, e := range pending {
+		if e.Kind != "model_switch" {
+			kept = append(kept, e)
+		}
+	}
+	return kept
 }

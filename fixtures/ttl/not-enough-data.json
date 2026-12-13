@@ -271,6 +271,6 @@
         "savingsUsd": null
       }
     },
-    "text": "TTL advisor  01-01 12:00 – 01-31 12:00\n\nMain conversation  4 sessions · 8 idle gaps\n  under 5 min 0 · 5–60 min 8 · over an hour 0\n  not enough data yet: 4 of 10 sessions, 8 of 20 idle gaps\n\nSubagents  0 sessions · 0 idle gaps\n  under 5 min 0 · 5–60 min 0 · over an hour 0\n  not enough data yet: 0 of 10 sessions, 0 of 20 idle gaps\n\nSubscriptions use the 1-hour TTL within plan usage,\nand the 5-minute TTL once on usage credits;\nthe setting matters most on an API key or a provider."
+    "text": "TTL advisor  01-01 12:00 – 01-31 12:00\n\nMain conversation  4 sessions · 8 idle gaps\n  under 5 min 0 · 5–60 min 8 · over an hour 0\n  not enough data yet: 4 of 10 sessions and 8 of 20 idle gaps needed\n\nSubagents  0 sessions · 0 idle gaps\n  under 5 min 0 · 5–60 min 0 · over an hour 0\n  not enough data yet: 0 of 10 sessions and 0 of 20 idle gaps needed\n\nSubscriptions use the 1-hour TTL within plan usage,\nand the 5-minute TTL once on usage credits;\nthe setting matters most on an API key or a provider."
   }
 }

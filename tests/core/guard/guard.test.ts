@@ -4,7 +4,7 @@ import { DEFAULT_CONFIG } from '../../../plugin/core/config/config'
 import { BURST_MS, changeGuard, requestMatches, switchGuard } from '../../../plugin/core/guard/guard'
 import type { SwitchFacts } from '../../../plugin/core/guard/guard'
 import { changeGuardText, switchGuardText } from '../../../plugin/core/render/band'
-import { ASCII, UNICODE } from '../../../plugin/core/render/format'
+import { ASCII, UNICODE, wrap } from '../../../plugin/core/render/format'
 import { rules, strings } from '../helpers'
 
 const AT = Date.UTC(2026, 0, 1, 12, 0)
@@ -89,13 +89,25 @@ describe('guard text', () => {
 
   it('labels the toast and the confirmation reason as Token Shield and carries the estimate (AC 10.4)', () => {
     const { toast, reason } = switchGuardText(show, true, o)
-    expect(toast).toBe('Token Shield: switching to claude-sonnet-5-5 rebuilds the cache (812,470 tokens) ≈ $6.50. Cheaper for a one-off task: run it in a subagent on claude-sonnet-5-5.')
+    expect(toast).toBe('Token Shield: switching to Sonnet 5.5 re-caches 812,470 tokens ≈ $6.50. One-off task? Use a subagent.')
     expect(reason).toBe('Token Shield: this switch rebuilds the cache (812,470 tokens), ≈ $6.50.')
+  })
+
+  it('fits the three 40-character lines of Claude Code’s toast box, dollars included', () => {
+    // Measured in Claude Code 2.1.346: the box wraps at about 40 characters and shows three lines.
+    for (const model of ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5[1m]']) {
+      for (const dollars of [true, false]) {
+        const { toast } = switchGuardText({ model, tokens: 812_470, usd: 16.25 }, dollars, o)
+        const lines = wrap(toast, 40, 40, '', '…')
+        expect(lines.length, toast).toBeLessThanOrEqual(3)
+        expect(lines.join(' ')).toBe(toast)
+      }
+    }
   })
 
   it('leaves dollars out cleanly on a subscription, and follows the glyph setting', () => {
     const { toast, reason } = switchGuardText(show, false, { ...o, glyphs: ASCII })
-    expect(toast).toBe('Token Shield: switching to claude-sonnet-5-5 rebuilds the cache (812,470 tokens). Cheaper for a one-off task: run it in a subagent on claude-sonnet-5-5.')
+    expect(toast).toBe('Token Shield: switching to Sonnet 5.5 re-caches 812,470 tokens. One-off task? Use a subagent.')
     expect(reason).toBe('Token Shield: this switch rebuilds the cache (812,470 tokens).')
   })
 

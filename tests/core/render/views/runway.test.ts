@@ -32,6 +32,12 @@ describe('renderRunway', () => {
     expect(text).not.toMatch(/[▲─]/)
   })
 
+  it('names every mark on the line in its legend, the warm stretch included', () => {
+    const b = build('HOT')
+    expect(renderRunway(b.a, b.cost, 80, o())).toMatch(/^─ warm {3}= warn window {3}~ .+ margin {3}\| expiry$/m)
+    expect(renderRunway(b.a, b.cost, 80, o(ASCII))).toMatch(/^- warm {3}= warn window/m)
+  })
+
   it('says so when the expiry is not known', () => {
     expect(renderRunway(assessment('UNKNOWN'), null, 80, o())).toBe("Expiry runway: the expiry isn't known yet.")
   })
@@ -55,6 +61,20 @@ describe('renderContext', () => {
     expect(text).toMatch(/^Messages +█+ +780k {2}changes each turn$/m)
     expect(text).not.toContain('Free space')
     expect(text.split('\n').every(l => l.length <= 80)).toBe(true)
+  })
+
+  it('fits a long category name instead of cutting it when the row has room', () => {
+    const text = renderContext(
+      [
+        { name: 'MCP server instructions', tokens: 5_000, kind: 'used' },
+        { name: 'Messages', tokens: 27_000, kind: 'used' },
+      ],
+      76,
+      o(),
+    )
+    expect(text).toMatch(/^MCP server instructions +█+ +5k {2}stable$/m)
+    expect(text).not.toContain('…')
+    expect(text.split('\n').every(l => l.length <= 76)).toBe(true)
   })
 
   it('says so with nothing counted yet', () => {

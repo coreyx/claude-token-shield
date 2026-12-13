@@ -100,9 +100,15 @@ The **Token Shield:** line goes into Claude Code's confirmation only when the re
 
 | Capture | Done |
 |---|---|
-| Confirm costly model switches off, `/model sonnet` | |
-| Confirm costly model switches on, `/model sonnet` | |
-| Confirm costly model switches on, picker | |
+| Confirm costly model switches off, `/model sonnet` | Yes: the toast with the rebuild cost; Claude Code's own confirmation unchanged |
+| Confirm costly model switches on, `/model sonnet` | Yes: "Token Shield: this switch rebuilds the cache (82,227 tokens)." inside the confirmation |
+| Confirm costly model switches on, picker | Yes: the same line |
+
+Result, v0.1.0 installed from the marketplace, Claude Code 2.1.346 (Windows), run by a desktop Code session with computer use while the user typed the commands: **pass** (AC 10.1, 10.5). Both cancels kept Opus; the confirmed switch moved to Sonnet. On a subscription the cost shows in tokens only, as the design intends.
+
+Found along the way and fixed for v0.1.1:
+- The toast cut its advice off ("Cheaper for a one-off ..."). It now uses short model names and shorter advice.
+- After Opus → Sonnet → Opus with nothing sent between, the cache read as INVALIDATED and the gate held the next prompt, though that request read 81,506 tokens from the cache. Switches that land back on the starting model now net out.
 
 ## Check 4: every view at 80 columns without colour (AC 13.4)
 
@@ -110,16 +116,38 @@ Resize the terminal to 80 columns and turn colour off (`NO_COLOR=1` in the envir
 
 **Pass:** every line fits, and every state and pattern reads from its glyph or label alone.
 
+Result on v0.1.0, as for Check 3: **fail** on fit; everything read without colour apart from one pattern pair.
+
+| View | v0.1.0 | Fixed in v0.1.1 |
+|---|---|---|
+| `/cache-check` | Heading and divider wrapped: Claude Code's 5-cell gutter and its `token-shield: ` label weren't allowed for | Renders inside the gutter; the heading splits beside the label |
+| `/cache-check --verbose` | Tier tags wrapped onto their own lines; lever costs, the expiry drift and timeline outcomes cut off | Short tags with a legend below 90 columns; long rows wrap instead of being cut |
+| `map` | Fit; the bar sat one column right of the layer letters; written and uncached shades hard to tell apart | Ruler aligned; uncached is dotted |
+| `runway` | Fit; the warm stretch wasn't in the legend | In the legend |
+| `levers`, `history` | Fit; scrolled with nothing to say so | Title line says the view scrolls when it's longer than the pane |
+| `context` | Fit; "MCP server instructions" cut off despite free space | Name column sized to the longest name |
+| ASCII `/cache-check` | The heading wrapped; the rest fit | As `/cache-check` |
+
+Re-run on the fix branch at `c5afb4e`, loaded with `--plugin-dir` in a fresh folder, same setup and terminal: **pass** apart from two misses, both fixed afterwards and covered by tests.
+- Every `/cache-check` and `--verbose` line fit, with nothing cut off. The heading split as designed, and the short tags and legend appeared.
+- The map, runway, context and history views passed, and so did ASCII `/cache-check`.
+- **Miss: levers.** The levers view gave no scroll hint at 80 columns, because its 66-character title left no room for the hint and it was dropped. The hint now goes on its own line in that case, and reads "more below" (the arrows only work once the pane has focus).
+- **Miss: switch toast.** The model-switch toast still lost its last words in Claude Code's 40-character, three-line toast box. It's now shorter, and a test wraps it at 40 characters for three models, with and without dollars.
+
+The same re-check passed the switch-and-back case: HOT with nothing pending, and the prompt went through and read the cache. It also passed a settings change, after which "Last request" and the lever costs were unchanged. It also found "1 requests" on the session line and a single idle gap drawn with no bar in the history dashboard. Both are fixed.
+
 ## Check 5: a keep-alive across a 90-minute idle (AC 15.3)
 
 On a session using the 1-hour TTL (check `/cache-check` says **1 hour**), send a prompt, then run `/cache-check keepalive for 100m max $2` and press **Confirm**. Leave the session idle for 90 minutes. Then send a prompt and run `/cache-check --verbose`.
 
 | Result | |
 |---|---|
-| Refreshes made and spend (from the keep-alive's stop toast) | |
-| The next prompt's cache read (from `--verbose`: last request read) | |
+| Refreshes made and spend (from the keep-alive's stop toast) | 1 refresh, $0.01 of $2.00 (read from the band and Token Shield's history; the stop toast wasn't captured) |
+| The next prompt's cache read (from `--verbose`: last request read) | 81,269 read, 455 written: a cache read, 1 h 45 m after the previous prompt |
 
 **Pass:** the prompt after the idle reads the cache, and the spend stays within the budget.
+
+Result on v0.1.0, as for Check 3: **pass** (AC 15.3). The band said "next refresh 14:44" after the last refresh, past the keep-alive's 14:28 end; the timer itself stopped correctly at the end. Fixed for v0.1.1: the band no longer names a refresh past the end. Also fixed: changing a Token Shield setting reloaded the plugin and lost the session model ("Last request: none yet"), and the offer said "About 1 refreshes".
 
 ## Before you share any capture
 

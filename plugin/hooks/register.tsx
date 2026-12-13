@@ -16,7 +16,7 @@ import { reportFailure } from './host/failure'
 import { host, startHost, stopHost } from './host/host'
 import { continueHistory, flushHistory, recordAssessment, recordLeverTaken, historyDirty, recordEvent, recordRequest, resetHistory, writeHeartbeat } from './persist/history'
 import { readChangedSnapshot, resetSnapshotReader } from './persist/snapshot'
-import { applyFacts, currentEvaluation, modelState, publish, resetModel, resetPublishing, setTurnRunning } from './session/model'
+import { applyFacts, currentEvaluation, modelState, publish, resetModel, resetPublishing, restoreModel, setTurnRunning } from './session/model'
 import { drawBand } from './ui/band'
 import { answerCacheCheck, drawLeverBar } from './ui/check'
 import { drawPane, openView, refreshRunway, RUNWAY_REFRESH_MS } from './ui/pane'
@@ -56,6 +56,8 @@ export const register: Register = (on, options) => {
     historyTtl = null
     resetSnapshotReader()
     const h = await startHost($, options)
+    // A reload of the module (a settings change) starts here too: pick the session up again.
+    await restoreModel($, h.sessionId)
     historyTtl = continueHistory($, h.companions.dataDir, h.sessionId)
     await historyTtl
     // Calibration reads every session's history: in the background, off the render path (D19).

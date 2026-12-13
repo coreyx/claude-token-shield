@@ -46,7 +46,7 @@ describe('adviseTtl', () => {
     expect(thin.main.gapCount).toBeLessThan(MIN_GAPS)
     expect(thin.main.recommended).toBeNull()
     const text = renderTtlAdvice(few, 100, { glyphs: UNICODE, strings, display: rules.display, tzOffsetMin: 0 })
-    expect(text).toContain('not enough data yet: 9 of 10 sessions, 27 of 20 idle gaps')
+    expect(text).toContain('not enough data yet: 9 of 10 sessions needed')
     expect(text).toContain('Subscriptions use the 1-hour TTL within plan usage,\nand the 5-minute TTL once on usage credits;')
   })
 

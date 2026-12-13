@@ -38,6 +38,21 @@ describe('dailyByCause', () => {
   })
 })
 
+describe('renderDashboard gap histogram', () => {
+  it('gives a single gap a cell even beside a busy bucket', () => {
+    // The live check: "1-2 h" and "> 2 h" showed a count of 1 and no bar.
+    const start = NOW - DAY
+    // 150 two-minute gaps: beside them one gap rounds to under half a cell of the 58-cell bar.
+    const requests = Array.from({ length: 151 }, (_, i) => hit(start + i * 2 * MIN))
+    requests.push(hit(start + 300 * MIN + 3 * 60 * MIN))
+    const s = summarize([{ sessionId: 'g', requests, events: [], skipped: 0 }], { from: NOW - 30 * DAY, to: NOW }, { misses: false }, prices, 'firstParty')
+    const text = renderDashboard(s, { advice: null, calibration: null, ttl: null }, 80, o())
+    const long = text.split('\n').find(l => l.startsWith('> 2 h'))!
+    expect(long).toMatch(/█ +1$/)
+    expect(text.split('\n').find(l => l.startsWith('1-5 min'))).toMatch(/█{10,} +150$/)
+  })
+})
+
 describe('renderDashboard', () => {
   for (const width of [80, 120]) {
     it(`draws a stacked bar per day, the gap histogram against the TTL, and the sections at ${width} columns`, () => {

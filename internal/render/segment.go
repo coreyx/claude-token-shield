@@ -16,6 +16,10 @@ type Options struct {
 	Display     data.Display
 	TzOffsetMin int
 	Billing     string
+	// FirstLineReserve is the cells a host already uses at the start of the
+	// first line: Claude Code puts the plugin's name there, a terminal puts
+	// nothing, so the CLI leaves it 0.
+	FirstLineReserve int
 }
 
 // translator formats catalog strings with the glyph placeholders filled.

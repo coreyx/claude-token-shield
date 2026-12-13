@@ -8,9 +8,14 @@ import { formatString } from '../../data/load';
 import type { CheckRenderOptions } from '../check';
 import { glyphParams } from '../format';
 
-/** The cell patterns for read, written and uncached tokens, in each glyph set. */
+/**
+ * The cell patterns for read, written and uncached tokens, in each glyph set:
+ * solid, shaded and dotted, so they stay apart without colour. Uncached was
+ * a light shade (░) until a live check at 80 columns without colour found it
+ * hard to tell from the written shade (▓) in a common terminal font.
+ */
 export function cells(o: CheckRenderOptions): { read: string; written: string; uncached: string } {
-  return o.glyphs.ellipsis === '…' ? { read: '█', written: '▓', uncached: '░' } : { read: '#', written: '=', uncached: '.' };
+  return o.glyphs.ellipsis === '…' ? { read: '█', written: '▓', uncached: '·' } : { read: '#', written: '=', uncached: '.' };
 }
 
 /** The string formatter with glyphs. */

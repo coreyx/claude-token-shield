@@ -91,6 +91,29 @@ describe('renderCheck', () => {
     },
   )
 
+  it('fits verbose output in an 80-column terminal: short tags, a legend, and wrapping instead of cuts (AC 13.4)', () => {
+    // 75 cells: an 80-column terminal less Claude Code's 5-cell gutter.
+    const text = renderCheck(build('HOT').view('verbose'), 75, { ...base, glyphs: UNICODE })
+    golden('check-HOT-verbose-75-unicode.txt', text)
+    for (const line of text.split('\n')) expect(line.length, line).toBeLessThanOrEqual(75)
+    expect(text).not.toContain('…')
+    expect(text).toContain('[E]')
+    expect(text).not.toContain('[estimated]')
+    expect(text.trimEnd().split('\n').pop()).toBe('[M] measured · [I] inferred · [E] estimated')
+    expect(text).toMatch(/next 5 turns \$1\.01/)
+  })
+
+  it('splits the heading when it would not fit beside Claude Code’s label (AC 13.4)', () => {
+    const text = renderCheck(build('HOT').view('default'), 75, { ...base, glyphs: UNICODE, firstLineReserve: 14 })
+    golden('check-HOT-75-reserve14-unicode.txt', text)
+    const [first, second] = text.split('\n')
+    expect(first).toBe('Cache  HOT  · confidence HIGH')
+    expect(first!.length + 14).toBeLessThanOrEqual(75)
+    expect(second).toBe('expected read ≥ 99% (98.5%–99.8%)')
+    // Without the label the heading stays on one line.
+    expect(renderCheck(build('HOT').view('default'), 75, { ...base, glyphs: UNICODE }).split('\n')[0]).toContain('expected read')
+  })
+
   it('tags every figure in verbose output and shows the timeline and both expiry values (AC 2.2, 6.3)', () => {
     const text = renderCheck(build('HOT').view('verbose'), 120, { ...base, glyphs: UNICODE })
     golden('check-HOT-verbose-120-unicode.txt', text)

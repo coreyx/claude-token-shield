@@ -65,7 +65,8 @@ export async function offerKeepAlive($: EngineInterface, words: readonly string[
   const budget = formatUsd(req.budgetUsd)
   if (p.refreshes === 0) return t('keepalive.refused_none', { until, budget })
   offered = { ...req, ttl: ev.a.ttl.value, firstAt: p.firstAt }
-  const text = t('keepalive.confirm', { until, budget, n: p.refreshes, each: formatUsd(warm), total: formatUsd(p.totalUsd) })
+  // One refresh reads as one, with no separate total.
+  const text = t(p.refreshes === 1 ? 'keepalive.confirm_one' : 'keepalive.confirm', { until, budget, n: p.refreshes, each: formatUsd(warm), total: formatUsd(p.totalUsd) })
   await update($, bandAtom, () => ({ mode: 'confirm' as const, text, lever: 'keepalive' }))
   return text
 }
@@ -103,7 +104,9 @@ async function schedule($: EngineInterface): Promise<void> {
   // The end comes first when it's before the next refresh.
   const at = Math.min(r.nextAt, r.until)
   r.timer = $.clock.after(Math.max(0, at - now), () => void tick($))
-  const text = c.t('keepalive.running', { until: c.clock(r.until), spent: formatUsd(r.spentUsd), budget: formatUsd(r.budgetUsd), next: c.clock(r.nextAt) })
+  // A refresh due at or after the end never happens, so the band doesn't promise it.
+  const figures = { until: c.clock(r.until), spent: formatUsd(r.spentUsd), budget: formatUsd(r.budgetUsd) }
+  const text = r.nextAt < r.until ? c.t('keepalive.running', { ...figures, next: c.clock(r.nextAt) }) : c.t('keepalive.running_last', figures)
   await update($, bandAtom, current => (current !== null && current.mode === 'confirm' ? current : { mode: 'keepalive' as const, text, lever: null, actions: ['stop'] }))
 }
 

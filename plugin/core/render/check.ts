@@ -11,7 +11,7 @@ import type { Rules, Strings } from '../data/types';
 import type { Tier } from '../model/types';
 import { HORIZON_TURNS } from '../recommend/levers';
 import type { CheckView } from '../view/view';
-import { fit, formatClock, formatDuration, formatPercent, formatTokensLong, formatUsd, glyphParams } from './format';
+import { fit, formatClock, formatDuration, formatPercent, formatTokensLong, formatUsd, glyphParams, wrap } from './format';
 import type { GlyphSet } from './format';
 
 /** What rendering the check needs besides the view. */
@@ -21,10 +21,23 @@ export interface CheckRenderOptions {
   readonly display: Rules['display'];
   /** Minutes east of UTC for wall-clock times. */
   readonly tzOffsetMin: number;
+  /**
+   * Cells the host already uses at the start of the first line. Claude Code
+   * puts `token-shield: ` before a plugin command's output; a terminal has
+   * nothing there. Left out, 0.
+   */
+  readonly firstLineReserve?: number;
 }
 
 /** Width of the label column. */
 const LABEL = 15;
+
+/**
+ * Below this width verbose output uses one-letter tier tags and a legend: a
+ * full tag such as `[estimated]` takes 12 cells, and the longest rows (the
+ * expiry and lever rows, about 71 cells) then need 83 or more.
+ */
+const SHORT_TAGS_BELOW = 90;
 
 /**
  * Renders a check view at a width.
@@ -39,29 +52,35 @@ export function renderCheck(view: CheckView, width: number, o: CheckRenderOption
     formatString(o.strings, key, { ...glyphParams(g), ...params });
   const verbose = view.mode === 'verbose';
   const clock = (ms: number, seconds = false) => formatClock(ms, o.tzOffsetMin, seconds);
-  const tag = (tier: Tier | 'absent'): string => (verbose ? t(tier === 'absent' ? 'tier.inferred' : `tier.${tier}`) : '');
+  const shortTags = verbose && width < SHORT_TAGS_BELOW;
+  const tierKey = shortTags ? 'tier_short' : 'tier';
+  const tag = (tier: Tier | 'absent'): string => (verbose ? t(`${tierKey}.${tier === 'absent' ? 'inferred' : tier}`) : '');
+  const reserve = o.firstLineReserve ?? 0;
   const usd = (x: number | null): string => (x === null ? t('cost.unknown') : formatUsd(x));
   const lines: string[] = [];
 
   /**
    * A row: labelled, indented under the label column (`''`), or at the margin
-   * (`null`), with the tier tag right-aligned in verbose output.
+   * (`null`), with the tier tag right-aligned in verbose output. A row too
+   * long for the width wraps, continuing under where its value starts.
    */
   const row = (label: string | null, value: string, tier?: Tier | 'absent'): void => {
     const left =
       label === null ? value : label === '' ? ' '.repeat(LABEL) + value : (label.length >= LABEL ? `${label} ` : label.padEnd(LABEL)) + value;
+    const indent = label === null ? '  ' : ' '.repeat(LABEL + (label === '' ? value.length - value.trimStart().length : 0));
     const tg = tier === undefined ? '' : tag(tier);
     if (tg === '') {
-      lines.push(fit(left, width, g.ellipsis));
+      lines.push(...wrap(left, width, width, indent, g.ellipsis));
       return;
     }
-    const room = width - tg.length - 1;
-    lines.push(left.length <= room ? left.padEnd(width - tg.length) + tg : `${fit(left, room, g.ellipsis)} ${tg}`);
+    const parts = wrap(left, width - tg.length - 1, width, indent, g.ellipsis);
+    parts[0] = parts[0]!.padEnd(width - tg.length) + tg;
+    lines.push(...parts);
   };
 
   // Header.
   if (view.state === 'UNKNOWN') {
-    lines.push(fit(t('check.header_unknown', { reason: unknownReason(view, t) }), width, g.ellipsis));
+    lines.push(fit(t('check.header_unknown', { reason: unknownReason(view, t) }), width - reserve, g.ellipsis));
     lines.push(g.rule.repeat(width));
     if (view.lastRequest !== null) row(t('check.label.last_request'), t('check.last_request', lastRequestParams(view, clock)), view.lastRequest.tier);
     lines.push('');
@@ -70,9 +89,12 @@ export function renderCheck(view: CheckView, width: number, o: CheckRenderOption
   }
   const prob = formatProbability(view.pHit, o.display, o.strings, g) ?? '';
   const interval = view.interval !== null ? ` (${formatPercent(view.interval[0])}${g.dash}${formatPercent(view.interval[1])})` : '';
-  lines.push(
-    fit(t('check.header', { state: view.state, prob: t('prob.read', { prob: prob + interval }), confidence: t(`confidence.${view.confidence}`) }), width, g.ellipsis),
-  );
+  const confidence = t(`confidence.${view.confidence}`);
+  const expected = t('prob.read', { prob: prob + interval });
+  const header = t('check.header', { state: view.state, prob: expected, confidence });
+  // Too wide beside the host's label: state and confidence first, the expected read below.
+  if (header.length <= width - reserve) lines.push(header);
+  else lines.push(fit(t('check.header_state', { state: view.state, confidence }), width - reserve, g.ellipsis), fit(expected, width, g.ellipsis));
   lines.push(g.rule.repeat(width));
   if (view.stale) row('', t('check.stale', { seconds: view.drivers.find(d => d.key === 'driver.stale')?.params.seconds ?? t('check.unknown_value') }));
 
@@ -104,7 +126,7 @@ export function renderCheck(view: CheckView, width: number, o: CheckRenderOption
   row(
     t('check.label.session'),
     s.requests !== null
-      ? t('check.session', { requests: s.requests, ratio: s.hitRatio !== null ? formatPercent(s.hitRatio) : t('check.unknown_value'), misses: s.misses ?? 0 })
+      ? t(s.requests === 1 ? 'check.session_one' : 'check.session', { requests: s.requests, ratio: s.hitRatio !== null ? formatPercent(s.hitRatio) : t('check.unknown_value'), misses: s.misses ?? 0 })
       : t('check.session_unknown'),
     'measured',
   );
@@ -183,6 +205,7 @@ export function renderCheck(view: CheckView, width: number, o: CheckRenderOption
     const probe = view.levers.find(l => l.lever === 'probe');
     row('', t('check.probe_hint', { warm: usd(c?.warmUsd ?? null), cold: usd(c?.coldUsd ?? probe?.nowUsd ?? null) }), 'estimated');
   }
+  if (shortTags) row(null, t('check.tier_legend'));
   return lines.map(l => l.trimEnd()).join('\n');
 
   /** The diff view's rows. */

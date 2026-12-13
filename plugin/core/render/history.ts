@@ -153,7 +153,9 @@ export function renderTtlAdvice(advice: TtlAdvice, width: number, o: CheckRender
     } else if (b.sessions >= MIN_SESSIONS && b.gapCount >= MIN_GAPS) {
       lines.push(t('ttl.unpriced'));
     } else {
-      lines.push(t('ttl.not_enough', { sessions: b.sessions, minSessions: MIN_SESSIONS, gaps: b.gapCount, minGaps: MIN_GAPS }));
+      // Name only the minimums still unmet: "63 of 20 idle gaps" reads as a shortfall.
+      const key = b.sessions >= MIN_SESSIONS ? 'ttl.not_enough_gaps' : b.gapCount >= MIN_GAPS ? 'ttl.not_enough_sessions' : 'ttl.not_enough';
+      lines.push(t(key, { sessions: b.sessions, minSessions: MIN_SESSIONS, gaps: b.gapCount, minGaps: MIN_GAPS }));
     }
   }
   lines.push('', t('ttl.billing'), t('ttl.billing_credits'), t('ttl.billing_api'));

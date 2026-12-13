@@ -74,6 +74,24 @@ describe('one fixture per state, each giving that state only (AC 2.1)', () => {
     expect(a.pHit).toBe(rules.priors.epsAfter)
   })
 
+  it('a model switch and back with nothing sent between leaves the cache HOT', () => {
+    // The live check: Opus → Sonnet → Opus read 81,506 tokens from the cache.
+    const away = event('model_switch', { from: 'claude-opus-5-5', to: 'claude-sonnet-5-5' })
+    const back = event('model_switch', { from: 'claude-sonnet-5-5', to: 'claude-opus-5-5[1m]' })
+    const a = at(plus(plus(warmState(48 * 60), away), back))
+    expect(a.state).toBe('HOT')
+    expect(a.pending).toEqual([])
+    expect(a.cause).toBeUndefined()
+  })
+
+  it('a switch on to a third model still invalidates', () => {
+    const away = event('model_switch', { from: 'claude-opus-5-5', to: 'claude-sonnet-5-5' })
+    const on = event('model_switch', { from: 'claude-sonnet-5-5', to: 'claude-haiku-5-5' })
+    const a = at(plus(plus(warmState(48 * 60), away), on))
+    expect(a.state).toBe('INVALIDATED')
+    expect(a.pending).toHaveLength(2)
+  })
+
   it('COLD: Claude Code reports the cache cold', () => {
     const a = at(warmState(-600, {}, { warm: false, expires_at: null }))
     expect(a.state).toBe('COLD')

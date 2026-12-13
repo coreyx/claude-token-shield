@@ -65,7 +65,9 @@ test('an idle session toasts EXPIRING within 5 s of the warn window (AC 9.5)', a
   expect(seen.toasts[0]).toMatch(/^Token Shield: cache expires at \d\d:\d\d\.$/)
 })
 
-test('HOT → EXPIRING → COLD gives exactly two toasts end to end (AC 9.1)', async ($, on) => {
+// It drives an hour of the mock clock through every boundary: about 0.3 s
+// locally, but a stalled Windows runner once took 5.8 s against the 5 s default.
+test('HOT → EXPIRING → COLD gives exactly two toasts end to end (AC 9.1)', { timeoutMs: 30_000 }, async ($, on) => {
   const seen = engine(on)
   const expires = T0 / 1000 + 630
   bridge(seen, T0, expires)

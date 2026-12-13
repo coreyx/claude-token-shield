@@ -32,11 +32,56 @@ const bandAtom = atom({ plugin: 'token-shield', key: 'band' } as const, null as 
 let state: SessionState = initialState()
 let cached: { readonly ev: Evaluation; readonly at: number } | null = null
 
+// The model is kept in $.state under token-shield/session, so a reload of the
+// module picks the session up again. The reference is written out at each
+// call because the engine checks $.state references in the source.
+
+/** The state last written to token-shield/session, so an unchanged model isn't written again. */
+let saved: SessionState | null = null
+
 /** Starts the model over for a new session. */
 export function resetModel(): void {
   state = initialState()
+  saved = null
   cached = null
   learned = undefined
+}
+
+/**
+ * Picks the model up from the session's state after a reload of the module.
+ * Claude Code reloads a plugin when one of its settings changes, which starts
+ * the module's variables over: without this, "Last request" and every
+ * lever's cost went back to unknown mid-session. A saved model from another
+ * session is ignored.
+ *
+ * @param $ the engine interface
+ * @param sessionId this session's id
+ * @returns whether a model was restored
+ */
+export async function restoreModel($: EngineInterface, sessionId: string): Promise<boolean> {
+  try {
+    const { value } = await $.state.get({ plugin: 'token-shield', key: 'session' })
+    if (value === undefined || value === null || value.sessionId !== sessionId) return false
+    state = value.model as SessionState
+    saved = state
+    cached = null
+    return true
+  } catch (err) {
+    reportFailure($, 'restore model', err)
+    return false
+  }
+}
+
+/** Writes the model to the session's state when it changed since the last write. */
+async function saveModel($: EngineInterface): Promise<void> {
+  const h = host()
+  if (h === null || state === saved) return
+  try {
+    await $.state.set({ plugin: 'token-shield', key: 'session' }, { sessionId: h.sessionId, model: state })
+    saved = state
+  } catch (err) {
+    reportFailure($, 'save model', err)
+  }
 }
 
 /** The current reducer state. */
@@ -186,6 +231,7 @@ export function resetPublishing(): void {
  * @param $ the engine interface
  */
 export async function publish($: EngineInterface): Promise<Evaluation | null> {
+  await saveModel($)
   const ev = await currentEvaluation($, true)
   const h = host()
   if (ev === null || h === null || h.data === null) return ev

@@ -156,9 +156,15 @@ func TestRenderGoldens(t *testing.T) {
 						for _, w := range []int{80, 120} {
 							golden(t, fmt.Sprintf("check-%s-%d-%s.txt", state, w, glyphs), Check(view, w, opts))
 						}
+						if state == "HOT" && glyphs == "unicode" {
+							reserved := opts
+							reserved.FirstLineReserve = 14
+							golden(t, "check-HOT-75-reserve14-unicode.txt", Check(view, 75, reserved))
+						}
 					case "verbose":
 						if state == "HOT" && glyphs == "unicode" {
 							golden(t, "check-HOT-verbose-120-unicode.txt", Check(view, 120, opts))
+							golden(t, "check-HOT-verbose-75-unicode.txt", Check(view, 75, opts))
 						}
 					case "diff":
 						if state == "INVALIDATED" && glyphs == "unicode" {

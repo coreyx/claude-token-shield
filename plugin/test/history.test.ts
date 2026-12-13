@@ -125,7 +125,7 @@ test('/cache-check ttl with too little history says so and offers nothing (AC 16
   placeChunk(seen, SESSION, 0, [hit(T0 - DAY), request(T0 - DAY + 20 * MIN, 400_000, 4_000)])
   await $.session.start(START)
   const { text } = await $.command.run(check('ttl'))
-  expect(text).toContain('not enough data yet: 1 of 10 sessions, 1 of 20 idle gaps')
+  expect(text).toContain('not enough data yet: 1 of 10 sessions and 1 of 20 idle gaps needed')
   expect(text).not.toMatch(/set promptCacheTtl/)
   expect((await $.command.run(check('ttl --since soon'))).text).toMatch(/^Token Shield: \/cache-check ttl \[--since 30d\]/)
 })

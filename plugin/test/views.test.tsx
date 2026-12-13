@@ -60,7 +60,7 @@ test('/cache-view opens the pane on the prefix map, with tabs to move between vi
   await seen.clock.advance(120_000)
   await turn($, 't2')
   const answer = await $.command.run(view(''))
-  expect(answer).toEqual({ text: 'Token Shield: the Prefix map view is open in the Token Shield pane.', isTextDisplayOnly: true })
+  expect(answer).toEqual({ text: 'Token Shield: the Prefix map view is open in the pane.', isTextDisplayOnly: true })
   expect(opened).toEqual(['token-shield'])
   for (const width of [80, 120]) {
     const pane = await $.ui.mount(PANE(width))
@@ -136,6 +136,28 @@ test('the context view counts the prefix off the render path, and the map gains 
   await pane.press({ key: 'tab:map' })
   expect(await pane.find({ type: 'Text', text: /s system\+tools 18k {2}p project 4k {2}c conversation 780k/ })).toBeDefined()
   await pane.unmount()
+})
+
+test('a view longer than the pane says at the top that there is more below', async ($, on) => {
+  const seen = engine(on)
+  beneath(on, [])
+  on('ui.place', (_, e) => ({ value: { isPlaced: true as const, requestId: e.id } }))
+  const payload = { session_id: SESSION, model: { id: 'claude-opus-5-5' }, version: '2.1.332', prompt_cache: { warm: false, caching_observed: true, ttl: '1h', expires_at: null, recache_tokens_if_cold: 812470 } }
+  seen.files.set(`/plugin-data/sessions/${SESSION}/snapshot.json`, { text: JSON.stringify({ v: 1, receivedAt: T0, payload }), mtimeMs: T0 })
+  await $.session.start(START)
+  await $.command.run(view('levers'))
+  // Wide enough, the hint ends the title line.
+  const wide = await $.ui.mount({ ...PANE(100), props: { ...PANE(100).props, scroll: { offset: 0, bodyRows: 6 } } })
+  expect((await wide.find({ type: 'Text', text: /^Lever comparator/ }))?.text).toMatch(/ · more below$/)
+  await wide.unmount()
+  // The live check: at 80 columns the 66-character title left no room, and the hint was dropped.
+  const narrow = await $.ui.mount({ ...PANE(76), props: { ...PANE(76).props, scroll: { offset: 0, bodyRows: 6 } } })
+  expect((await narrow.find({ type: 'Text', text: /^Lever comparator/ }))?.text).not.toContain('more below')
+  expect(await narrow.find({ type: 'Text', text: '(more below)' })).toBeDefined()
+  await narrow.unmount()
+  const roomy = await $.ui.mount(PANE(100))
+  expect(await roomy.find({ type: 'Text', text: /more below/ })).toBeUndefined()
+  await roomy.unmount()
 })
 
 test('the comparator shows every lever with one recommended, and its /compact runs as the lever bar’s does (AC 13.3, 17.5)', async ($, on) => {

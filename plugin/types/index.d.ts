@@ -61,6 +61,15 @@ export type TokenShieldContext = { name: string; tokens: number; kind: string }[
 export type TokenShieldTick = number
 
 /**
+ * The session model, kept here so a reload of the module (which a change to
+ * a Token Shield setting causes) picks the session up where it was instead
+ * of starting with no requests. Opaque here, as the dashboard is: the core's
+ * reducer state, numbers and ids only (REQ-20.0.4). `sessionId` tells a
+ * reload of this session from a new one.
+ */
+export type TokenShieldSession = { sessionId: string; model: unknown } | null
+
+/**
  * The history dashboard's data, gathered off the render path when its tab
  * opens: plain JSON holding the core's history summary, advice report,
  * calibration and TTL advice. Opaque here because a contract can't import
@@ -84,6 +93,7 @@ declare module 'claude-code' {
       pane: TokenShieldPane
       context: TokenShieldContext
       tick: TokenShieldTick
+      session: TokenShieldSession
       dashboard: TokenShieldDashboard
       levers: TokenShieldLevers
       armed: TokenShieldArmed

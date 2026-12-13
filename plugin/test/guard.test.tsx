@@ -51,7 +51,7 @@ const pre = (over: Partial<Parameters<Engine['classic']['PreModelSwitch']>[0]> =
 const BAND = { plugin: 'token-shield', component: 'AbovePrompt', requestId: 'band', surface: 'terminal', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 3, bodyColumns: 100, scroll: { offset: 0, bodyRows: 3 }, view: {} } } as const
 
 const SWITCH_TOAST =
-  'Token Shield: switching to claude-sonnet-5-5 rebuilds the cache (812,470 tokens) ≈ $6.50. Cheaper for a one-off task: run it in a subagent on claude-sonnet-5-5.'
+  'Token Shield: switching to Sonnet 5.5 re-caches 812,470 tokens ≈ $6.50. One-off task? Use a subagent.'
 
 test('a warm 812k switch keeps Claude Code confirmation and adds the labelled cost for 30 s (AC 10.1, 10.4, 10.6)', async ($, on) => {
   const seen = engine(on)
@@ -85,7 +85,7 @@ test('a paired event burst gives one toast, for the target requested', async ($,
   await $.classic.PreModelSwitch(pre({ to_model: 'claude-haiku-5-5', requested_model: 'haiku', estimated_cache_write_usd: 0.12 }))
   await $.classic.PreModelSwitch(pre({ to_model: 'claude-sonnet-5-5', requested_model: 'haiku' }))
   expect(seen.toasts).toHaveLength(1)
-  expect(seen.toasts[0]).toContain('switching to claude-haiku-5-5')
+  expect(seen.toasts[0]).toContain('switching to Haiku 5.5')
   expect(seen.logs.some(l => /not shown \(not-requested\)/.test(l.text))).toBe(true)
 })
 

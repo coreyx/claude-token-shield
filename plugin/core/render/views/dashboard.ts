@@ -107,7 +107,9 @@ export function renderDashboard(
     const most = Math.max(...counts, 1);
     const bar = Math.max(10, width - 22);
     GAP_BUCKETS.forEach(([label, max], i) => {
-      lines.push(`${label.padEnd(11)}${cells(o).read.repeat(Math.round((counts[i]! / most) * bar)).padEnd(bar)} ${String(counts[i]).padStart(4)}`);
+      // Any gap at all gets a cell: rounded, a single gap beside a busy bucket drew nothing.
+      const len = counts[i]! > 0 ? Math.max(1, Math.round((counts[i]! / most) * bar)) : 0;
+      lines.push(`${label.padEnd(11)}${cells(o).read.repeat(len).padEnd(bar)} ${String(counts[i]).padStart(4)}`);
       // The TTL line falls after the bucket that ends at it.
       if (max === ttlSec) lines.push(t('view.history.ttl_line', { ttl: ttlSec === 3600 ? '1h' : '5m' }));
     });
