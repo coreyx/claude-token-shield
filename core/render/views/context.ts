@@ -19,7 +19,9 @@ export function renderContext(rows: readonly ContextRow[], width: number, o: Che
   const used = rows.filter(r => r.kind === 'used' && r.tokens > 0);
   if (used.length === 0) return fit(t('view.context.none'), width, o.glyphs.ellipsis);
   const total = used.reduce((s, r) => s + r.tokens, 0);
-  const NAME = 22;
+  // The name column fits the longest name, within reason, so a long one like
+  // "MCP server instructions" isn't cut while the row has room to spare.
+  const NAME = Math.min(30, Math.max(12, ...used.map(r => r.name.length + 1)));
   const TAIL = 28;
   const bar = Math.max(10, width - NAME - TAIL);
   const lines = [t('view.context.title', { tokens: formatTokensShort(total) })];

@@ -129,6 +129,43 @@ export function fit(text: string, width: number, ellipsis: string): string {
 }
 
 /**
+ * Breaks a line at spaces so no part runs past its width, instead of cutting
+ * the end off: a figure lost to an ellipsis is a figure the person never
+ * sees. The first line may be narrower (a tag sits beside it); later lines
+ * start with `indent`. Spacing inside the text is kept, so aligned columns
+ * stay aligned on the first line. A single word wider than its line is cut
+ * with the ellipsis, the one case wrapping can't help.
+ *
+ * @param text the line, leading spaces included
+ * @param first the first line's width
+ * @param rest each later line's width, indent included
+ * @param indent what later lines start with
+ * @param ellipsis the glyph that marks a cut word
+ * @returns the lines, at least one
+ */
+export function wrap(text: string, first: number, rest: number, indent: string, ellipsis: string): string[] {
+  const out: string[] = [];
+  let remaining = text;
+  let prefix = '';
+  let limit = first;
+  while (prefix.length + remaining.length > limit) {
+    const room = limit - prefix.length;
+    const lead = remaining.length - remaining.trimStart().length;
+    const cut = remaining.lastIndexOf(' ', room);
+    if (cut <= lead) {
+      out.push(prefix + fit(remaining, room, ellipsis));
+      return out;
+    }
+    out.push(prefix + remaining.slice(0, cut).trimEnd());
+    remaining = remaining.slice(cut).trimStart();
+    prefix = indent;
+    limit = rest;
+  }
+  out.push(prefix + remaining);
+  return out;
+}
+
+/**
  * A date and wall-clock time without the year, `01-29 14:10`, for history
  * rows that span days.
  *

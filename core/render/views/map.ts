@@ -49,9 +49,11 @@ export function renderPrefixMap(
   for (const row of summarize([{ sessionId: 'this', requests: main, events, skipped: 0 }], { from: -Infinity, to: Infinity }, { misses: true }, prices, 'firstParty').rows) {
     if (row.cause !== null) causes.set(row.ts, row.cause);
   }
-  const LABEL = 15;
+  // Each row starts `14:02:11  402k ` (16 cells), and the layer ruler above
+  // starts at the same column so its letters sit over the bar they describe.
+  const LABEL = 16;
   const CAUSE = 13;
-  const bar = Math.max(10, width - LABEL - CAUSE - 2);
+  const bar = Math.max(10, width - LABEL - CAUSE - 1);
   const largest = Math.max(...shown.map(r => r.usage.input + r.usage.read + r.usage.write5m + r.usage.write1h));
   const lines = [t('view.map.title', { n: shown.length })];
   if (layers !== null) {

@@ -234,6 +234,22 @@
       "text": "[estimated]",
       "tense": "none"
     },
+    "tier_short.measured": {
+      "text": "[M]",
+      "tense": "none"
+    },
+    "tier_short.inferred": {
+      "text": "[I]",
+      "tense": "none"
+    },
+    "tier_short.estimated": {
+      "text": "[E]",
+      "tense": "none"
+    },
+    "check.tier_legend": {
+      "text": "[M] measured {dot} [I] inferred {dot} [E] estimated",
+      "tense": "none"
+    },
     "cost.api_equivalent": {
       "text": "API-equivalent, prices {date}",
       "tense": "none"
@@ -402,16 +418,20 @@
       "text": "Token Shield: cache {state} ({detail}). This prompt is expected to re-cache {tokens} tokens {approx} {cost}. Press Enter again within 60 s to send it anyway, or {lever} first.",
       "tense": "future"
     },
+    "gate.hold_resend": {
+      "text": "Token Shield: cache {state} ({detail}). This prompt is expected to re-cache {tokens} tokens {approx} {cost}. Send the same prompt again within 60 s to go ahead, or {lever} first.",
+      "tense": "future"
+    },
     "gate.warn": {
       "text": "Token Shield: cache {state}. This prompt is expected to re-cache {tokens} tokens {approx} {cost}.",
       "tense": "future"
     },
     "guard.switch.toast": {
-      "text": "Token Shield: switching to {model} rebuilds the cache ({tokens} tokens) {approx} {cost}.",
+      "text": "Token Shield: switching to {model} re-caches {tokens} tokens {approx} {cost}.",
       "tense": "future"
     },
     "guard.switch.alternative": {
-      "text": "Cheaper for a one-off task: run it in a subagent on {model}.",
+      "text": "One-off task? Use a subagent.",
       "tense": "future"
     },
     "guard.switch.confirm_reason": {
@@ -574,6 +594,10 @@
       "text": "Cache  {state}  {dot} {prob} {dot} {confidence}",
       "tense": "future"
     },
+    "check.header_state": {
+      "text": "Cache  {state}  {dot} {confidence}",
+      "tense": "none"
+    },
     "check.header_unknown": {
       "text": "Cache  UNKNOWN  {dot} {reason}",
       "tense": "none"
@@ -660,6 +684,10 @@
     },
     "check.session": {
       "text": "{requests} requests {dot} read ratio {ratio} {dot} misses {misses}",
+      "tense": "past"
+    },
+    "check.session_one": {
+      "text": "1 request {dot} read ratio {ratio} {dot} misses {misses}",
       "tense": "past"
     },
     "check.session_unknown": {
@@ -990,8 +1018,16 @@
       "text": "Token Shield {dot} keep the cache warm until {until}, spending at most {budget}? About {n} refreshes at {approx} {each} each, {approx} {total} in all. Sending a prompt stops it.",
       "tense": "future"
     },
+    "keepalive.confirm_one": {
+      "text": "Token Shield {dot} keep the cache warm until {until}, spending at most {budget}? About 1 refresh at {approx} {each}. Sending a prompt stops it.",
+      "tense": "none"
+    },
     "keepalive.running": {
       "text": "Token Shield {dot} keeping the cache warm until {until}: {spent} of {budget} spent, next refresh {next}.",
+      "tense": "none"
+    },
+    "keepalive.running_last": {
+      "text": "Token Shield {dot} keeping the cache warm until {until}: {spent} of {budget} spent, no more refreshes before then.",
       "tense": "none"
     },
     "keepalive.stopped.prompt": {
@@ -1227,7 +1263,15 @@
       "tense": "none"
     },
     "ttl.not_enough": {
-      "text": "  not enough data yet: {sessions} of {minSessions} sessions, {gaps} of {minGaps} idle gaps",
+      "text": "  not enough data yet: {sessions} of {minSessions} sessions and {gaps} of {minGaps} idle gaps needed",
+      "tense": "none"
+    },
+    "ttl.not_enough_sessions": {
+      "text": "  not enough data yet: {sessions} of {minSessions} sessions needed",
+      "tense": "none"
+    },
+    "ttl.not_enough_gaps": {
+      "text": "  not enough data yet: {gaps} of {minGaps} idle gaps needed",
       "tense": "none"
     },
     "ttl.unpriced": {
@@ -1363,7 +1407,7 @@
       "tense": "none"
     },
     "view.runway.legend": {
-      "text": "= warn window   ~ {epsilon}{margin}s margin   | expiry",
+      "text": "{warm} warm   = warn window   ~ {epsilon}{margin}s margin   | expiry",
       "tense": "none"
     },
     "view.runway.costs": {
@@ -1435,7 +1479,15 @@
       "tense": "none"
     },
     "view.opened": {
-      "text": "Token Shield: the {view} view is open in the Token Shield pane.",
+      "text": "Token Shield: the {view} view is open in the pane.",
+      "tense": "none"
+    },
+    "view.scroll_hint": {
+      "text": "{dot} more below",
+      "tense": "none"
+    },
+    "view.scroll_hint_line": {
+      "text": "(more below)",
       "tense": "none"
     },
     "view.not_yet": {

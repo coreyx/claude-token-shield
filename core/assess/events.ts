@@ -45,3 +45,23 @@ function matches(
   if (when.provider !== undefined && !(when.provider as readonly string[]).includes(facts.provider)) return false;
   return true;
 }
+
+/**
+ * The pending events that still matter at the next request. Model switches
+ * with nothing sent between them net out: what the next request sees is the
+ * model it ends on, so Opus → Sonnet → Opus leaves the cache built on Opus
+ * untouched, and counting each switch would report a rebuild that never
+ * comes. When the last switch lands back on the model the first one left,
+ * every model switch is dropped; otherwise all are kept. Other events stand
+ * as they are, effort and fast-mode changes included: they record no
+ * before-and-after values to compare.
+ *
+ * @param pending the events since the last request, oldest first
+ */
+export function effectivePending(pending: readonly EventRecord[]): readonly EventRecord[] {
+  const switches = pending.filter(e => e.kind === 'model_switch');
+  const from = switches[0]?.detail?.from;
+  const to = switches[switches.length - 1]?.detail?.to;
+  if (from === undefined || to === undefined || baseModelId(from) !== baseModelId(to)) return pending;
+  return pending.filter(e => e.kind !== 'model_switch');
+}

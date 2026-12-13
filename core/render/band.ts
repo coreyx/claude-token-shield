@@ -5,6 +5,7 @@
 
 import { formatString } from '../data/load';
 import type { GateDecision } from '../gate/gate';
+import { modelLabel } from '../model/ids';
 import type { Notification } from '../notify/notify';
 import type { CheckView } from '../view/view';
 import { recommendationText } from './check';
@@ -126,10 +127,12 @@ export function switchGuardText(
 ): { toast: string; reason: string } {
   const t = (key: string, params: Record<string, string | number> = {}): string =>
     formatString(o.strings, key, { ...glyphParams(o.glyphs), ...params });
-  const params = { model: g.model, tokens: formatTokensLong(g.tokens), cost: showDollars ? formatUsd(g.usd) : '', ...(showDollars ? {} : { approx: '' }) };
+  // The short model name: Claude Code's toast box shows about three lines of 40 characters.
+  const model = modelLabel(g.model);
+  const params = { model, tokens: formatTokensLong(g.tokens), cost: showDollars ? formatUsd(g.usd) : '', ...(showDollars ? {} : { approx: '' }) };
   const tidy = (s: string) => (showDollars ? s : withoutDollars(s));
   return {
-    toast: `${tidy(t('guard.switch.toast', params))} ${t('guard.switch.alternative', { model: g.model })}`,
+    toast: `${tidy(t('guard.switch.toast', params))} ${t('guard.switch.alternative')}`,
     reason: tidy(t('guard.switch.confirm_reason', params)),
   };
 }

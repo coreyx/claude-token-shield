@@ -63,7 +63,7 @@ export async function answerCacheCheck($: EngineInterface, args: string, columns
   if (option === 'keepalive') return shown(await offerKeepAlive($, words.slice(1)))
   if (option === '--probe' && words.slice(1).every(w => w === '--force')) return shown(await offerProbe($, words.includes('--force')))
   if (option === 'history') {
-    const text = await answerHistory($, words.slice(1), Math.max(40, columns))
+    const text = await answerHistory($, words.slice(1), answerWidth(columns))
     return text === null ? shown(t('command.history_usage')) : showOrPane($, text, t('pane.title'))
   }
   if (option === 'forget' && words.length === 1) return shown(await offerForget($))
@@ -72,17 +72,38 @@ export async function answerCacheCheck($: EngineInterface, args: string, columns
   const mode = option === '--verbose' ? 'verbose' : option === '--diff' ? 'diff' : 'default'
   const ev = await evaluateFor($, mode)
   if (ev === null) return shown(t('command.off', { reason: 'unsupported version' }))
-  const text = renderCheck(ev.view, Math.max(40, columns), {
+  const text = renderCheck(ev.view, answerWidth(columns), {
     glyphs: glyphSet(h.config.glyphs),
     strings: h.data.strings,
     display: h.data.rules.display,
     tzOffsetMin: h.tzOffsetMin,
+    firstLineReserve: OUTPUT_LABEL.length,
   })
   if (isTurnRunning()) return showOrPane($, text, t('pane.title'))
   const levers = ev.quotes.filter(q => q.kind === 'command' && isCommandLever(q.lever)).map(q => q.lever)
   await update($, leversAtom, () => levers)
   if (levers.length > 0) await $.ui.place({ id: LEVER_BAR_ID })
   return shown(text)
+}
+
+/**
+ * Cells Claude Code draws before each line of a command's output (`  ⎿  `):
+ * `presentation.columns` is the whole terminal, so the answer gets this much
+ * less. Seen in Claude Code 2.1.346; the engine reports no such width.
+ */
+const OUTPUT_GUTTER = 5
+
+/** The label Claude Code puts before the first line of a plugin command's output. */
+const OUTPUT_LABEL = 'token-shield: '
+
+/**
+ * The width an answer is drawn at: the terminal less Claude Code's gutter,
+ * and never narrower than the renderers can lay out.
+ *
+ * @param columns the terminal's width
+ */
+function answerWidth(columns: number): number {
+  return Math.max(40, columns - OUTPUT_GUTTER)
 }
 
 /**
