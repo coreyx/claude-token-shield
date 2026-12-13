@@ -364,7 +364,7 @@ Privacy, performance and coverage are verified, the manual checks are done, and 
     4. Install from the marketplace on a clean machine on each platform and confirm the mod loads, `tshield` runs from the Bash tool, and setup wires the bridge.
     5. Before pushing or publishing, run the privacy scan of outgoing commits and text, and confirm the commit email is a GitHub noreply address.
 
-- [ ] **TASK-40: Run the manual acceptance checks**
+- [x] **TASK-40: Run the manual acceptance checks**
   - **Associated Acceptance Criteria**: `10.1`, `10.5`, `13.4`, `15.3`
   - **Concrete Steps**:
     1. Capture `/model` with a warm cache showing Claude Code's unchanged confirmation and Token Shield's labelled cost. Repeat with `switchConfirm: on`, through both `/model <name>` and the picker, showing the cost inside Claude Code's confirmation.
