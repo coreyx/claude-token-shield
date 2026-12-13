@@ -72,6 +72,20 @@ export async function restoreModel($: EngineInterface, sessionId: string): Promi
   }
 }
 
+/**
+ * Builds the model from facts read back from the session's own history, for
+ * a session continued in a new process, where $.state holds nothing to
+ * restore. The live facts that follow are applied on top as usual.
+ *
+ * @param facts the replayed facts, oldest first
+ */
+export function seedModel(facts: readonly Fact[]): void {
+  for (const f of facts) state = reduce(state, f)
+  cached = null
+  // What the history says is where the session stands, not a change the person just saw happen.
+  quietNext = facts.length > 0
+}
+
 /** Writes the model to the session's state when it changed since the last write. */
 async function saveModel($: EngineInterface): Promise<void> {
   const h = host()
@@ -180,6 +194,9 @@ export async function currentEvaluation($: EngineInterface, force = false): Prom
 
 /** The assessment the last toast decision saw, the toast log and the boundary timer. */
 let previous: Assessment | null = null
+
+/** Set after a replay: the next publish records its assessment as the baseline, with no toast. */
+let quietNext = false
 let toastLog: NotifyLog = EMPTY_LOG
 let boundary: { cancel: () => void } | null = null
 
@@ -217,6 +234,7 @@ function recordIfChanged(ev: Evaluation): void {
 export function resetPublishing(): void {
   recorded = null
   previous = null
+  quietNext = false
   toastLog = EMPTY_LOG
   boundary?.cancel()
   boundary = null
@@ -247,7 +265,8 @@ export async function publish($: EngineInterface): Promise<Evaluation | null> {
   await update($, bandAtom, current => (keepsBand(current, ev.a.state) ? current : band === null ? null : { mode: 'state' as const, text: band, lever, actions }))
 
   const now = ev.a.at
-  const n = notify(previous, ev.a, toastLog, h.config, now)
+  const n = quietNext ? null : notify(previous, ev.a, toastLog, h.config, now)
+  quietNext = false
   if (n !== null) {
     $.ui.toast(notificationText(n, text))
     toastLog = logNotification(toastLog, n, now)
