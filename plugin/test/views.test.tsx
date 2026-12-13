@@ -138,7 +138,7 @@ test('the context view counts the prefix off the render path, and the map gains 
   await pane.unmount()
 })
 
-test('a view longer than the pane says on its title line that it scrolls', async ($, on) => {
+test('a view longer than the pane says at the top that there is more below', async ($, on) => {
   const seen = engine(on)
   beneath(on, [])
   on('ui.place', (_, e) => ({ value: { isPlaced: true as const, requestId: e.id } }))
@@ -146,11 +146,17 @@ test('a view longer than the pane says on its title line that it scrolls', async
   seen.files.set(`/plugin-data/sessions/${SESSION}/snapshot.json`, { text: JSON.stringify({ v: 1, receivedAt: T0, payload }), mtimeMs: T0 })
   await $.session.start(START)
   await $.command.run(view('levers'))
-  const small = await $.ui.mount({ ...PANE(100), props: { ...PANE(100).props, scroll: { offset: 0, bodyRows: 6 } } })
-  expect((await small.find({ type: 'Text', text: /^Lever comparator/ }))?.text).toMatch(/· arrow keys scroll$/)
-  await small.unmount()
+  // Wide enough, the hint ends the title line.
+  const wide = await $.ui.mount({ ...PANE(100), props: { ...PANE(100).props, scroll: { offset: 0, bodyRows: 6 } } })
+  expect((await wide.find({ type: 'Text', text: /^Lever comparator/ }))?.text).toMatch(/ · more below$/)
+  await wide.unmount()
+  // The live check: at 80 columns the 66-character title left no room, and the hint was dropped.
+  const narrow = await $.ui.mount({ ...PANE(76), props: { ...PANE(76).props, scroll: { offset: 0, bodyRows: 6 } } })
+  expect((await narrow.find({ type: 'Text', text: /^Lever comparator/ }))?.text).not.toContain('more below')
+  expect(await narrow.find({ type: 'Text', text: '(more below)' })).toBeDefined()
+  await narrow.unmount()
   const roomy = await $.ui.mount(PANE(100))
-  expect((await roomy.find({ type: 'Text', text: /^Lever comparator/ }))?.text).not.toContain('arrow keys scroll')
+  expect(await roomy.find({ type: 'Text', text: /more below/ })).toBeUndefined()
   await roomy.unmount()
 })
 

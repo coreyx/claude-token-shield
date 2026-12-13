@@ -1479,7 +1479,11 @@
       "tense": "none"
     },
     "view.scroll_hint": {
-      "text": "{dot} arrow keys scroll",
+      "text": "{dot} more below",
+      "tense": "none"
+    },
+    "view.scroll_hint_line": {
+      "text": "(more below)",
       "tense": "none"
     },
     "view.not_yet": {

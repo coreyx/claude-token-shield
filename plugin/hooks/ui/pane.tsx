@@ -167,11 +167,15 @@ export async function drawPane($: EngineInterface, e: RenderInput<'Pane'>): Prom
   const buttons = tab === 'levers' ? await leverButtons($, e) : []
   const width = Math.max(40, e.props.bodyColumns)
   const lines = body.split('\n')
-  // Longer than the room: say on the title line, the one showing before any
-  // scroll, that there's more below. Tabs and buttons take a row each.
+  // Longer than the room: say at the top, which shows before any scroll, that
+  // there's more below; on the title line when it fits, else on its own line
+  // under it. Tabs and buttons take a row each.
   const rows = 1 + lines.length + (buttons.length > 0 ? 1 : 0)
-  const hint = ` ${t('view.scroll_hint')}`
-  if (rows > e.props.scroll.bodyRows && lines[0]!.length + hint.length <= width) lines[0] += hint
+  if (rows > e.props.scroll.bodyRows) {
+    const hint = ` ${t('view.scroll_hint')}`
+    if (lines[0]!.length + hint.length <= width) lines[0] += hint
+    else lines.splice(1, 0, t('view.scroll_hint_line'))
+  }
   return (
     <Box flexDirection="column">
       <Box flexDirection="row" gap={1}>
