@@ -10,7 +10,7 @@ Fixes from the first round of live checks on 0.1.0. If you installed 0.1.0, run 
 - **Works in the desktop app.** When the gate holds a prompt there, Token Shield now puts it back in the box and tells you to send it again. In 0.1.0 the text vanished, and "Press Enter again" did nothing.
 - **Fits an 80-column terminal.** `/cache-check` allows for Claude Code's indent and label. In `--verbose` it switches to short `[M]`, `[I]`, `[E]` tags with a legend below 90 columns, and wraps long rows instead of cutting figures off. The model-switch toast now fits Claude Code's toast box.
 - **Changing a setting keeps your session.** Changing a Token Shield option in `/config` no longer resets "Last request" and the lever costs.
-- **Quicker on recent Claude Code.** Claude Code 2.1.339 and later run plugins more slowly, so the submit gate now uses the built-in SHA-256 and adds about 2 ms to a prompt instead of about 25.
+- **Quicker on recent Claude Code.** Claude Code 2.1.339 and later run plugins more slowly, so the submit gate now uses the built-in SHA-256 and adds a few milliseconds to a prompt instead of about 25.
 - **Smaller fixes:**
   - The keep-alive band no longer promises a refresh after its end.
   - "1 refresh" and "1 request" read correctly.
