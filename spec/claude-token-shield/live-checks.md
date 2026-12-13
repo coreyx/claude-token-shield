@@ -159,9 +159,11 @@ The released v0.1.1 was installed from the marketplace into `throwaway-project` 
 | Model-switch toast | **Pass**: the whole toast shows: "Token Shield: switching to Sonnet 5.5 re-caches 77,220 tokens. One-off task? Use a subagent." |
 | Gate in the desktop app | **Pass**, as the user observed: the message was held, the text came back in the box, and sending it again went through |
 
-Found during this check, still open:
-- **The terminal gate doesn't hold the first prompt after a resume.** A session continued in a new Claude Code process starts Token Shield with an empty model. That includes `claude --resume` and a desktop session continued in the terminal. With no snapshot yet, the state is UNKNOWN, which the gate never holds (REQ-12.0.5). The first prompt after a three-hour idle went through and rebuilt 145,244 tokens, though Token Shield's own history showed the cache had gone cold.
+Found during this check:
+- **The terminal gate didn't hold the first prompt after a resume.** A session continued in a new Claude Code process started Token Shield with an empty model. That includes `claude --resume` and a desktop session continued in the terminal. With no snapshot yet, the state was UNKNOWN, which the gate never holds (REQ-12.0.5). The first prompt after a three-hour idle went through and rebuilt 145,244 tokens, though Token Shield's own history showed the cache had gone cold. **Fixed in v0.1.2:** Token Shield rebuilds a resumed session's model from its own history.
 - **A partial read inside the TTL (not a Token Shield bug).** Claude Code returned a partial read 21 seconds after a session's first request (68,726 read, 42,108 written) while Token Shield predicted a 99.95% read. It now counts in calibration.
+
+TASK-39's clean-machine installs on macOS and Linux are deferred at the user's choice; Windows is covered by the marketplace installs above.
 
 ## Before you share any capture
 

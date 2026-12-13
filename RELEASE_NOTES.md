@@ -1,5 +1,13 @@
 # Release notes
 
+## Token Shield 0.1.2 (2026-12-12)
+
+One fix, found in the 0.1.1 checks. Update with `/plugin update token-shield` and restart Claude Code.
+
+### Fixed
+
+- **Resumed sessions are guarded from their first prompt.** When you continue a session with `claude --resume`, or take a desktop session to the terminal, Token Shield now picks up from its own record of that session. If the cache has gone cold, the first prompt is held as it would be in the original session. 0.1.1 started such a session knowing nothing, so that prompt went straight through and rebuilt the cache.
+
 ## Token Shield 0.1.1 (2026-12-12)
 
 Fixes from the first round of live checks on 0.1.0. If you installed 0.1.0, run `/plugin update token-shield` (or `claude plugin update token-shield@token-shield`) and restart Claude Code.
