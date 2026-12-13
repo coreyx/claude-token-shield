@@ -1,6 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 import { calibrationPair } from '../core/history/calibrate'
+import { historyFacts } from '../core/model/reduce'
 import type { Fact, Ttl } from '../core/model/types'
 import type { LeverId } from '../core/recommend/levers'
 import { CORE_VERSION } from '../core/version'
@@ -14,9 +15,9 @@ import { clearResume, showResume } from './actions/resume'
 import { clearGuard, clearGuardIfUnchanged, guardChange, guardSwitch, resetGuard } from './actions/guard'
 import { reportFailure } from './host/failure'
 import { host, startHost, stopHost } from './host/host'
-import { continueHistory, flushHistory, recordAssessment, recordLeverTaken, historyDirty, recordEvent, recordRequest, resetHistory, writeHeartbeat } from './persist/history'
+import { continueHistory, flushHistory, readSessionHistory, recordAssessment, recordLeverTaken, historyDirty, recordEvent, recordRequest, resetHistory, writeHeartbeat } from './persist/history'
 import { readChangedSnapshot, resetSnapshotReader } from './persist/snapshot'
-import { applyFacts, currentEvaluation, modelState, publish, resetModel, resetPublishing, restoreModel, setTurnRunning } from './session/model'
+import { applyFacts, currentEvaluation, modelState, publish, resetModel, resetPublishing, restoreModel, seedModel, setTurnRunning } from './session/model'
 import { drawBand } from './ui/band'
 import { answerCacheCheck, drawLeverBar } from './ui/check'
 import { drawPane, openView, refreshRunway, RUNWAY_REFRESH_MS } from './ui/pane'
@@ -57,7 +58,9 @@ export const register: Register = (on, options) => {
     resetSnapshotReader()
     const h = await startHost($, options)
     // A reload of the module (a settings change) starts here too: pick the session up again.
-    await restoreModel($, h.sessionId)
+    // A new process for the same session (a resume) has nothing in $.state, so the
+    // session's own history on disk is replayed instead.
+    if (!(await restoreModel($, h.sessionId))) await replayHistory($, h.companions.dataDir, h.sessionId)
     historyTtl = continueHistory($, h.companions.dataDir, h.sessionId)
     await historyTtl
     // Calibration reads every session's history: in the background, off the render path (D19).
@@ -277,6 +280,27 @@ export const register: Register = (on, options) => {
     reportFailure($, 'classic.SessionStart', next.error)
     return next(e)
   })
+}
+
+/**
+ * Rebuilds the model from the session's own history, for a session continued
+ * in a new Claude Code process. Without it the first prompt after a resume
+ * met an UNKNOWN state, which the gate never holds, even when the history
+ * showed the cache had gone cold. A history that can't be read leaves the
+ * model empty, as before.
+ *
+ * @param $ the engine interface
+ * @param dataDir the data directory
+ * @param sessionId this session's id
+ */
+async function replayHistory($: EngineInterface, dataDir: string, sessionId: string): Promise<void> {
+  if (dataDir === '' || sessionId === '') return
+  try {
+    const history = await readSessionHistory($, dataDir, sessionId)
+    seedModel(historyFacts(history.requests, history.events))
+  } catch (err) {
+    reportFailure($, 'history replay', err)
+  }
 }
 
 /**

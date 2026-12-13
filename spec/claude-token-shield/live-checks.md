@@ -149,6 +149,22 @@ On a session using the 1-hour TTL (check `/cache-check` says **1 hour**), send a
 
 Result on v0.1.0, as for Check 3: **pass** (AC 15.3). The band said "next refresh 14:44" after the last refresh, past the keep-alive's 14:28 end; the timer itself stopped correctly at the end. Fixed for v0.1.1: the band no longer names a refresh past the end. Also fixed: changing a Token Shield setting reloaded the plugin and lost the session model ("Last request: none yet"), and the offer said "About 1 refreshes".
 
+## Final check on v0.1.1
+
+The released v0.1.1 was installed from the marketplace into `throwaway-project` and run on Claude Code 2.1.345 (desktop app) and 2.1.346 (terminal), on Windows.
+
+| Check | Result |
+|---|---|
+| Levers view at 80 columns | **Pass**: "(more below)" sits on its own line under the title |
+| Model-switch toast | **Pass**: the whole toast shows: "Token Shield: switching to Sonnet 5.5 re-caches 77,220 tokens. One-off task? Use a subagent." |
+| Gate in the desktop app | **Pass**, as the user observed: the message was held, the text came back in the box, and sending it again went through |
+
+Found during this check:
+- **The terminal gate didn't hold the first prompt after a resume.** A session continued in a new Claude Code process started Token Shield with an empty model. That includes `claude --resume` and a desktop session continued in the terminal. With no snapshot yet, the state was UNKNOWN, which the gate never holds (REQ-12.0.5). The first prompt after a three-hour idle went through and rebuilt 145,244 tokens, though Token Shield's own history showed the cache had gone cold. **Fixed in v0.1.2:** Token Shield rebuilds a resumed session's model from its own history.
+- **A partial read inside the TTL (not a Token Shield bug).** Claude Code returned a partial read 21 seconds after a session's first request (68,726 read, 42,108 written) while Token Shield predicted a 99.95% read. It now counts in calibration.
+
+TASK-39's clean-machine installs on macOS and Linux are deferred at the user's choice; Windows is covered by the marketplace installs above.
+
 ## Before you share any capture
 
 Crop or redact tab titles, usernames, file paths, notifications and anything else on screen that isn't Token Shield (see the privacy rules). Captures are for the walkthrough; attach them only once they're clean.

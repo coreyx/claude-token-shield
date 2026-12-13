@@ -4,6 +4,12 @@ All notable changes to Token Shield are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-12
+
+### Fixed
+
+- A session continued in a new Claude Code process, through `claude --resume` or a desktop session taken to the terminal, now picks up from Token Shield's own history. The gate holds its first prompt when the cache has gone cold, where before the state read as unknown and the prompt went through. When Claude Code's resume timing is newer than that history, the resume timing applies.
+
 ## [0.1.1] - 2026-12-12
 
 Fixes from the first live checks.
