@@ -418,6 +418,10 @@
       "text": "Token Shield: cache {state} ({detail}). This prompt is expected to re-cache {tokens} tokens {approx} {cost}. Press Enter again within 60 s to send it anyway, or {lever} first.",
       "tense": "future"
     },
+    "gate.hold_resend": {
+      "text": "Token Shield: cache {state} ({detail}). This prompt is expected to re-cache {tokens} tokens {approx} {cost}. Send the same prompt again within 60 s to go ahead, or {lever} first.",
+      "tense": "future"
+    },
     "gate.warn": {
       "text": "Token Shield: cache {state}. This prompt is expected to re-cache {tokens} tokens {approx} {cost}.",
       "tense": "future"

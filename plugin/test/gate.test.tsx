@@ -28,6 +28,33 @@ test('a fresh install holds a prompt in the COLD fixture and shows $6.50 (AC 12.
   expect(r.text).toBeUndefined()
 })
 
+test('in the terminal a hold leaves the box to Claude Code, which gives the prompt back itself', async ($, on) => {
+  const seen = engine(on, { recordFills: true })
+  placeSnapshot(seen, false)
+  await $.session.start(START)
+  const r = await $.prompt.submit(prompt(TYPED))
+  expect(r.drop).toMatch(/Press Enter again within 60 s/)
+  await seen.clock.advance(1_000)
+  // A refill here doubled the text, which then no longer matched the hold (spikes.md §3).
+  expect(seen.fills).toEqual([])
+})
+
+test('in the desktop app a hold puts the prompt back and says to send it again', async ($, on) => {
+  // The live check: the desktop app left the box empty, and "Press Enter again" did nothing.
+  const seen = engine(on, { surfaces: ['desktop'], recordFills: true })
+  placeSnapshot(seen, false)
+  await $.session.start(START)
+  const r = await $.prompt.submit(prompt(TYPED))
+  expect(r.drop).toMatch(/Send the same prompt again within 60 s to go ahead, or \/\w+ first\.$/)
+  expect(r.drop).not.toContain('Press Enter')
+  await seen.clock.advance(1_000)
+  expect(seen.fills).toEqual([{ text: TYPED, mode: 'replace' }])
+  // Sending what was put back releases it, byte-identical (AC 12.2, 12.3).
+  const released = await $.prompt.submit(prompt(seen.fills[0]!.text))
+  expect(released.drop).toBeUndefined()
+  expect(released.text).toBe(TYPED)
+})
+
 test('the same prompt again within 60 s goes through byte-identical; after 61 s it is held again (AC 12.2, 12.3)', async ($, on) => {
   const seen = engine(on)
   placeSnapshot(seen, false)

@@ -25,8 +25,12 @@ export interface GateDecision {
   readonly action: 'pass' | 'warn' | 'hold';
   /** The hold to remember afterwards: set when holding, cleared on release, kept otherwise. */
   readonly held: HeldPrompt | null;
-  /** Catalog key for the drop reason or warning; absent when passing silently. */
-  readonly reasonKey?: 'gate.hold' | 'gate.warn';
+  /**
+   * Catalog key for the drop reason or warning; absent when passing silently.
+   * `gate.hold_resend` is the hold reworded where Claude Code doesn't give the
+   * prompt back; the mod picks it, never the decision.
+   */
+  readonly reasonKey?: 'gate.hold' | 'gate.hold_resend' | 'gate.warn';
   readonly params?: Readonly<Record<string, string | number>>;
 }
 
