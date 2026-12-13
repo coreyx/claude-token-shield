@@ -4,6 +4,10 @@ All notable changes to Token Shield are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-12
+
+Fixes from the first live checks.
+
 ### Fixed
 
 - Switching models away and back (Opus, then Sonnet, then Opus) with nothing sent between no longer reads as an invalidated cache, so the gate no longer holds the next prompt for a rebuild that won't happen.
