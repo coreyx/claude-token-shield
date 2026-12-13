@@ -686,6 +686,10 @@
       "text": "{requests} requests {dot} read ratio {ratio} {dot} misses {misses}",
       "tense": "past"
     },
+    "check.session_one": {
+      "text": "1 request {dot} read ratio {ratio} {dot} misses {misses}",
+      "tense": "past"
+    },
     "check.session_unknown": {
       "text": "no native session data",
       "tense": "none"

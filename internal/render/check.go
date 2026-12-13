@@ -198,7 +198,11 @@ func Check(v View, w int, o Options) string {
 		if s.Misses != nil {
 			misses = *s.Misses
 		}
-		session = t("check.session", map[string]string{"requests": num(*s.Requests), "ratio": ratio, "misses": num(misses)})
+		key := "check.session"
+		if *s.Requests == 1 {
+			key = "check.session_one"
+		}
+		session = t(key, map[string]string{"requests": num(*s.Requests), "ratio": ratio, "misses": num(misses)})
 	}
 	row(lbl("check.label.session"), session, tier(native.Measured))
 	if s.LastMiss != nil {

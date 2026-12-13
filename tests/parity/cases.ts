@@ -60,6 +60,7 @@ const base = { tzOffsetMin: 0, env: first, mode: 'default' as CheckMode, width: 
 
 export const CASES: readonly CaseInput[] = [
   { ...base, name: 'hot-api', now: at(15, 52, 2), facts: [...requests(), snap(at(15, 52), { expires_at: WARM })] },
+  { ...base, name: 'hot-one-request', now: at(15, 52, 2), facts: [...requests(), snap(at(15, 52), { expires_at: WARM, requests: 1 })] },
   { ...base, name: 'hot-subscription-verbose', now: at(15, 52, 2), mode: 'verbose', width: 120, facts: [...requests(), snap(at(15, 52), { expires_at: WARM }, {}, true)] },
   {
     ...base,

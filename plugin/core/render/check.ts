@@ -126,7 +126,7 @@ export function renderCheck(view: CheckView, width: number, o: CheckRenderOption
   row(
     t('check.label.session'),
     s.requests !== null
-      ? t('check.session', { requests: s.requests, ratio: s.hitRatio !== null ? formatPercent(s.hitRatio) : t('check.unknown_value'), misses: s.misses ?? 0 })
+      ? t(s.requests === 1 ? 'check.session_one' : 'check.session', { requests: s.requests, ratio: s.hitRatio !== null ? formatPercent(s.hitRatio) : t('check.unknown_value'), misses: s.misses ?? 0 })
       : t('check.session_unknown'),
     'measured',
   );
