@@ -128,7 +128,13 @@ Result on v0.1.0, as for Check 3: **fail** on fit; everything read without colou
 | `context` | Fit; "MCP server instructions" cut off despite free space | Name column sized to the longest name |
 | ASCII `/cache-check` | The heading wrapped; the rest fit | As `/cache-check` |
 
-Check 4 is to be run again on v0.1.1 before TASK-40 is done.
+Re-run on the fix branch at `c5afb4e`, loaded with `--plugin-dir` in a fresh folder, same setup and terminal: **pass** apart from two misses, both fixed afterwards and covered by tests.
+- Every `/cache-check` and `--verbose` line fit, with nothing cut off. The heading split as designed, and the short tags and legend appeared.
+- The map, runway, context and history views passed, and so did ASCII `/cache-check`.
+- **Miss: levers.** The levers view gave no scroll hint at 80 columns, because its 66-character title left no room for the hint and it was dropped. The hint now goes on its own line in that case, and reads "more below" (the arrows only work once the pane has focus).
+- **Miss: switch toast.** The model-switch toast still lost its last words in Claude Code's 40-character, three-line toast box. It's now shorter, and a test wraps it at 40 characters for three models, with and without dollars.
+
+The same re-check passed the switch-and-back case: HOT with nothing pending, and the prompt went through and read the cache. It also passed a settings change, after which "Last request" and the lever costs were unchanged. It also found "1 requests" on the session line and a single idle gap drawn with no bar in the history dashboard. Both are fixed.
 
 ## Check 5: a keep-alive across a 90-minute idle (AC 15.3)
 

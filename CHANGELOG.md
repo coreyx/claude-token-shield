@@ -10,12 +10,15 @@ All notable changes to Token Shield are recorded here. The format follows [Keep 
 - `/cache-check` fits an 80-column terminal. It allows for Claude Code's indent and label, splits its heading when needed, uses short tier tags with a legend in `--verbose` below 90 columns, and wraps long rows instead of cutting figures off.
 - Changing a Token Shield setting mid-session no longer loses the session's requests and lever costs.
 - The keep-alive band no longer names a refresh after the keep-alive's end, and a single refresh is offered as "1 refresh".
-- The model-switch toast fits: short model names ("Sonnet 5.5") and shorter advice.
+- The model-switch toast fits in Claude Code's toast box: short model names ("Sonnet 5.5") and shorter advice.
+- In the desktop app, where a held prompt isn't put back in the box, the gate puts it back itself and says to send it again. The message no longer says "Press Enter again", which didn't work there.
+- `/cache-check` says "1 request", not "1 requests".
+- The history dashboard draws a bar for a single idle gap.
 - Views:
   - The prefix map's layer ruler lines up with its bars, and uncached tokens are dotted so they stand apart from written ones without colour.
   - The context view no longer cuts long category names.
   - The runway's legend names the warm stretch.
-  - Long panes say they scroll.
+  - Long panes say there is more below.
   - The TTL advisor names only the minimums still unmet.
 - The submit gate hashes prompts with the environment's native SHA-256. Under Claude Code 2.1.339 and later the plain-JavaScript hash alone took about 26 ms on a long prompt.
 
