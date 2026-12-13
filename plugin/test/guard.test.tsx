@@ -51,7 +51,7 @@ const pre = (over: Partial<Parameters<Engine['classic']['PreModelSwitch']>[0]> =
 const BAND = { plugin: 'token-shield', component: 'AbovePrompt', requestId: 'band', surface: 'terminal', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 3, bodyColumns: 100, scroll: { offset: 0, bodyRows: 3 }, view: {} } } as const
 
 const SWITCH_TOAST =
-  'Token Shield: switching to Sonnet 5.5 rebuilds the cache (812,470 tokens) ≈ $6.50. One-off task? Use a subagent on Sonnet 5.5.'
+  'Token Shield: switching to Sonnet 5.5 re-caches 812,470 tokens ≈ $6.50. One-off task? Use a subagent.'
 
 test('a warm 812k switch keeps Claude Code confirmation and adds the labelled cost for 30 s (AC 10.1, 10.4, 10.6)', async ($, on) => {
   const seen = engine(on)

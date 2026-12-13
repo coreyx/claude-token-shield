@@ -127,12 +127,12 @@ export function switchGuardText(
 ): { toast: string; reason: string } {
   const t = (key: string, params: Record<string, string | number> = {}): string =>
     formatString(o.strings, key, { ...glyphParams(o.glyphs), ...params });
-  // The short model name: a toast holds about three lines, and the full id appears twice.
+  // The short model name: Claude Code's toast box shows about three lines of 40 characters.
   const model = modelLabel(g.model);
   const params = { model, tokens: formatTokensLong(g.tokens), cost: showDollars ? formatUsd(g.usd) : '', ...(showDollars ? {} : { approx: '' }) };
   const tidy = (s: string) => (showDollars ? s : withoutDollars(s));
   return {
-    toast: `${tidy(t('guard.switch.toast', params))} ${t('guard.switch.alternative', { model })}`,
+    toast: `${tidy(t('guard.switch.toast', params))} ${t('guard.switch.alternative')}`,
     reason: tidy(t('guard.switch.confirm_reason', params)),
   };
 }

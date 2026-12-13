@@ -427,11 +427,11 @@
       "tense": "future"
     },
     "guard.switch.toast": {
-      "text": "Token Shield: switching to {model} rebuilds the cache ({tokens} tokens) {approx} {cost}.",
+      "text": "Token Shield: switching to {model} re-caches {tokens} tokens {approx} {cost}.",
       "tense": "future"
     },
     "guard.switch.alternative": {
-      "text": "One-off task? Use a subagent on {model}.",
+      "text": "One-off task? Use a subagent.",
       "tense": "future"
     },
     "guard.switch.confirm_reason": {
