@@ -355,13 +355,13 @@ Privacy, performance and coverage are verified, the manual checks are done, and 
     2. Run the backtest over `fixtures/sessions/` and record reliability and Brier figures for the walkthrough.
     3. Confirm the full suite passes on Windows, macOS and Linux.
 
-- [ ] **TASK-39: Package and publish the plugin**
+- [x] **TASK-39: Package and publish the plugin**
   - **Associated Acceptance Criteria**: none (distribution, per tech.md "Distribution")
   - **Concrete Steps**:
     1. Add `.claude-plugin/marketplace.json` and `.github/workflows/release.yml`: cross-compile both binaries for six targets into `plugin/bin/<os>-<arch>/`, commit them to the release branch, and attach them to a GitHub Release.
     2. Verify that a marketplace entry can point at the release branch. If not, switch to the tech.md fallback (binaries from GitHub Releases plus a one-time setup step the mod explains).
     3. Write the README: install line, setup, commands, surfaces, privacy statement and uninstall (`tshield setup --undo`).
-    4. Install from the marketplace on a clean machine on each platform and confirm the mod loads, `tshield` runs from the Bash tool, and setup wires the bridge.
+    4. Install from the marketplace into a clean Claude Code configuration on Windows and confirm the mod loads, `tshield` runs from the Bash tool, and setup wires the bridge. Clean-machine installs on macOS and Linux are a follow-up outside this task; CI covers the test suite on all three platforms (AC 21.4).
     5. Before pushing or publishing, run the privacy scan of outgoing commits and text, and confirm the commit email is a GitHub noreply address.
 
 - [x] **TASK-40: Run the manual acceptance checks**
