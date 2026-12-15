@@ -76,22 +76,48 @@ const (
 	logitHalfWidth        = 1.2
 )
 
+// IsCurrent reports whether a snapshot still speaks for the cache: it arrived
+// no earlier than the start of the last request that touched the prefix, and
+// no earlier than the last response a resume reports. An older one describes
+// a cache that has since been read or rewritten, so its expiry and prefix
+// would mislead.
+func IsCurrent(snap *native.Snapshot, s native.State) bool {
+	if snap == nil {
+		return false
+	}
+	if s.LastTouch != nil && snap.ReceivedAt < s.LastTouch.TsStart {
+		return false
+	}
+	if r := s.Resume; r != nil && r.SecondsSinceLastResponse != nil && snap.ReceivedAt < r.Ts-*r.SecondsSinceLastResponse*1000 {
+		return false
+	}
+	return true
+}
+
 // Assess classifies the cache at now (epoch ms).
 func Assess(s native.State, now float64, p Params) Assessment {
 	r := p.Rules
-	snap := s.LastSnapshot
+	touch := s.LastTouch
+	// Claude Code's own figures describe the cache as of the snapshot. A request
+	// since then, or a resume whose last response came later, has superseded
+	// them: the desktop app writes no snapshots, so its last one can be days old.
+	var snap *native.Snapshot
+	if IsCurrent(s.LastSnapshot, s) {
+		snap = s.LastSnapshot
+	}
 	var pc *native.PromptCache
 	if snap != nil {
 		pc = snap.PromptCache
 	}
-	touch := s.LastTouch
 	drivers := []Driver{}
 
-	// A resumed or forked session before its first snapshot or request: its
-	// timing follows from how long ago the last response was and the last
-	// recorded TTL (REQ-11, inferred). Any snapshot or request supersedes it.
+	// A resumed or forked session before Claude Code reports its cache or a
+	// request is seen: its timing follows from how long ago the last response
+	// was and the last recorded TTL (REQ-11, inferred). A snapshot without
+	// prompt_cache, which a resumed process writes before its first request,
+	// reports nothing and doesn't supersede it.
 	var resume *native.Resume
-	if snap == nil && touch == nil {
+	if pc == nil && touch == nil {
 		resume = s.Resume
 	}
 	ttl := pickTTL(pc, touch)
@@ -158,8 +184,9 @@ func Assess(s native.State, now float64, p Params) Assessment {
 	if !prefix.Known() && resume != nil && resume.ContextTokens != nil {
 		prefix = native.Of(native.Inferred, *resume.ContextTokens)
 	}
-	stale := snap != nil && now-snap.ReceivedAt > r.Timing.StaleSnapshotSec*1000
-	nativeMissing := snap == nil
+	// Staleness is about figures in use: a superseded snapshot's are set aside, not distrusted.
+	stale := snap != nil && pc != nil && now-snap.ReceivedAt > r.Timing.StaleSnapshotSec*1000
+	nativeMissing := pc == nil
 	model := ""
 	if snap != nil && snap.Model.Known() {
 		model = snap.Model.V
@@ -198,7 +225,9 @@ func Assess(s native.State, now float64, p Params) Assessment {
 			return unknown("version", Driver{"driver.version", map[string]any{"version": ver, "min": r.MinClaudeCodeVersion}, native.Measured})
 		}
 	}
-	if (snap != nil && pc == nil) || (snap == nil && touch == nil && !resumeKnown) {
+	// Only when nothing at all says where the cache stands: a recorded request
+	// or a resume's timing outranks a snapshot that carries no cache figures.
+	if pc == nil && touch == nil && !resumeKnown {
 		return unknown("no_response", Driver{"driver.no_response", map[string]any{}, native.Measured})
 	}
 	if pc != nil && pc.CachingObserved.Known() && !pc.CachingObserved.V {

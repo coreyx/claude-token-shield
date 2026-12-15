@@ -62,7 +62,7 @@ The v0.1.2 live checks found that the submit gate still lets the first cold prom
 ### Assessor (Go)
 
 #### [MODIFY] `internal/assess/assess.go`
-- [ ] **TASK-4:** Mirror TASK-1 and TASK-2 in Go. That covers:
+- [x] **TASK-4:** Mirror TASK-1 and TASK-2 in Go. That covers:
   - the `live` snapshot and the `pc` taken from it
   - the model and version read from it
   - `nativeMissing` and the stale check
