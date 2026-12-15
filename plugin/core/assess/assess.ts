@@ -41,9 +41,12 @@ const LOGIT_HALF_WIDTH = 1.2;
  */
 export function assess(state: SessionState, now: number, p: AssessParams): Assessment {
   const { rules } = p;
-  const snap = state.lastSnapshot;
-  const pc = snap?.promptCache ?? null;
   const touch = state.lastTouch;
+  // Claude Code's own figures describe the cache as of the snapshot. A request
+  // since then, or a resume whose last response came later, has superseded
+  // them: the desktop app writes no snapshots, so its last one can be days old.
+  const snap = isCurrent(state.lastSnapshot, state) ? state.lastSnapshot : null;
+  const pc = snap?.promptCache ?? null;
   const drivers: Driver[] = [];
 
   // A resumed or forked session before its first snapshot or request: its
@@ -89,8 +92,9 @@ export function assess(state: SessionState, now: number, p: AssessParams): Asses
   const picked = pickPrefix(pc?.recacheTokensIfCold, touch);
   const prefixTokens: Tiered<number> =
     picked.tier === 'absent' && resume?.contextTokens !== undefined ? { tier: 'inferred', value: resume.contextTokens } : picked;
-  const stale = snap !== null && now - snap.receivedAt > rules.timing.staleSnapshotSec * 1000;
-  const nativeUnavailable = snap === null;
+  // Staleness is about figures in use: a superseded snapshot's are set aside, not distrusted.
+  const stale = snap !== null && pc !== null && now - snap.receivedAt > rules.timing.staleSnapshotSec * 1000;
+  const nativeUnavailable = pc === null;
   const model = (snap !== null ? valueOf(snap.model) : undefined) ?? touch?.model;
   const pending: PendingEvent[] = effectivePending(state.pending).map(event => ({
     event,
@@ -208,6 +212,23 @@ export function assess(state: SessionState, now: number, p: AssessParams): Asses
 }
 
 const RANK: Readonly<Record<Confidence, number>> = { LOW: 0, MEDIUM: 1, HIGH: 2 };
+
+/**
+ * Whether a snapshot still speaks for the cache: it arrived no earlier than
+ * the start of the last request that touched the prefix, and no earlier than
+ * the last response a resume reports. An older one describes a cache that
+ * has since been read or rewritten, so its expiry and prefix would mislead.
+ *
+ * @param snap the last snapshot, if any
+ * @param state the session model
+ */
+export function isCurrent(snap: SessionState['lastSnapshot'], state: SessionState): snap is NonNullable<SessionState['lastSnapshot']> {
+  if (snap === null) return false;
+  if (state.lastTouch !== null && snap.receivedAt < state.lastTouch.tsStart) return false;
+  const r = state.resume;
+  if (r !== null && r.secondsSinceLastResponse !== undefined && snap.receivedAt < r.ts - r.secondsSinceLastResponse * 1000) return false;
+  return true;
+}
 
 /** The TTL from the snapshot, else from the last request that touched the prefix. */
 function pickTtl(native: Tiered<Ttl> | undefined, fromRequest: Ttl | undefined): Tiered<Ttl> {

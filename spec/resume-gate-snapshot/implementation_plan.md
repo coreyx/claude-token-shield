@@ -36,7 +36,7 @@ The v0.1.2 live checks found that the submit gate still lets the first cold prom
 ### Assessor (TypeScript)
 
 #### [MODIFY] `plugin/core/assess/assess.ts`
-- [ ] **TASK-1:** Use the snapshot's cache figures only while they are current. In `assess()`, set `live` to the snapshot only when all of these hold:
+- [x] **TASK-1:** Use the snapshot's cache figures only while they are current. In `assess()`, set `live` to the snapshot only when all of these hold:
   - `snap !== null`
   - `touch === null || snap.receivedAt >= touch.tsStart`
   - there is no resume, or `snap.receivedAt` is no earlier than the resume's last response (`resume.ts - secondsSinceLastResponse * 1000`)
