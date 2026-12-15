@@ -45,7 +45,7 @@ func Segment(a assess.Assessment, c *cost.NextTurn, o Options) string {
 	timeKnown := a.ExpiresAt.Known()
 	clock := ""
 	if timeKnown {
-		clock = FormatClock(a.ExpiresAt.V, o.TzOffsetMin, false)
+		clock = FormatWhen(a.ExpiresAt.V, a.At, o.TzOffsetMin)
 	}
 	which := "cold"
 	if a.State == "EXPIRING" {

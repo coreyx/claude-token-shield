@@ -1,0 +1,292 @@
+{
+  "tzOffsetMin": 0,
+  "env": {
+    "provider": "firstParty",
+    "toolSearch": true,
+    "experimentalBetasDisabled": false
+  },
+  "mode": "default",
+  "width": 100,
+  "glyphs": "unicode",
+  "name": "cold-two-days-later",
+  "now": 1767455522000,
+  "facts": [
+    {
+      "kind": "request",
+      "request": {
+        "id": "req-1767276131000",
+        "lane": "main",
+        "tsStart": 1767276131000,
+        "tsStartTier": "measured",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "ttl": "1h",
+        "usage": {
+          "input": 500,
+          "read": 0,
+          "write5m": 0,
+          "write1h": 40000,
+          "output": 600
+        },
+        "source": "mod"
+      }
+    },
+    {
+      "kind": "request",
+      "request": {
+        "id": "req-1767276220000",
+        "lane": "main",
+        "tsStart": 1767276220000,
+        "tsStartTier": "measured",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "ttl": "1h",
+        "usage": {
+          "input": 500,
+          "read": 40000,
+          "write5m": 0,
+          "write1h": 6000,
+          "output": 600
+        },
+        "source": "mod"
+      }
+    },
+    {
+      "kind": "request",
+      "request": {
+        "id": "req-1767280367000",
+        "lane": "main",
+        "tsStart": 1767280367000,
+        "tsStartTier": "measured",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "ttl": "1h",
+        "usage": {
+          "input": 500,
+          "read": 46000,
+          "write5m": 0,
+          "write1h": 300000,
+          "output": 600
+        },
+        "source": "mod"
+      }
+    },
+    {
+      "kind": "request",
+      "request": {
+        "id": "req-1767282002000",
+        "lane": "main",
+        "tsStart": 1767282002000,
+        "tsStartTier": "measured",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "ttl": "1h",
+        "usage": {
+          "input": 500,
+          "read": 346000,
+          "write5m": 0,
+          "write1h": 3000,
+          "output": 600
+        },
+        "source": "mod"
+      }
+    }
+  ],
+  "expect": {
+    "view": {
+      "v": 1,
+      "mode": "default",
+      "at": 1767455522000,
+      "state": "COLD",
+      "pHit": 0.01,
+      "interval": [
+        0.005,
+        0.03
+      ],
+      "confidence": "MEDIUM",
+      "lowEvidence": true,
+      "stale": false,
+      "unknownReason": null,
+      "ttl": {
+        "value": "1h",
+        "tier": "measured"
+      },
+      "expiresAt": {
+        "value": 1767285602000,
+        "tier": "inferred"
+      },
+      "remainingSec": -169920,
+      "expiry": {
+        "native": null,
+        "shield": 1767285602000,
+        "driftSec": null
+      },
+      "prefixTokens": {
+        "value": 350100,
+        "tier": "inferred"
+      },
+      "lastRequest": {
+        "tsStart": 1767282002000,
+        "tier": "measured"
+      },
+      "session": {
+        "requests": null,
+        "hitRatio": null,
+        "misses": null,
+        "lastMiss": null
+      },
+      "pending": [],
+      "cost": {
+        "tokens": 350100,
+        "warmUsd": 0.07002,
+        "coldUsd": 2.8007999999999997,
+        "showDollars": true,
+        "dollarLabel": "cost.api_equivalent",
+        "priceDate": "2026-11-03",
+        "tailTier": "estimated",
+        "planShare": null
+      },
+      "billing": "api",
+      "levers": [
+        {
+          "lever": "continue",
+          "nowUsd": 2.7734921999999997,
+          "nowTokens": 350100,
+          "horizonUsd": 3.1235921999999996,
+          "effectKey": "effect.unchanged",
+          "whenKey": "lever.continue.when",
+          "tier": "estimated",
+          "recommended": false
+        },
+        {
+          "lever": "compact",
+          "nowUsd": 2.8379191999999995,
+          "nowTokens": 68008,
+          "horizonUsd": 2.9059271999999994,
+          "effectKey": "effect.compact",
+          "whenKey": "lever.compact.when",
+          "tier": "estimated",
+          "recommended": true
+        },
+        {
+          "lever": "clear",
+          "nowUsd": 0.32,
+          "nowTokens": 40000,
+          "horizonUsd": 0.36,
+          "effectKey": "effect.clear",
+          "whenKey": "lever.clear.when",
+          "tier": "estimated",
+          "recommended": false
+        },
+        {
+          "lever": "rewind",
+          "nowUsd": null,
+          "nowTokens": 346500,
+          "horizonUsd": null,
+          "effectKey": "effect.rewind",
+          "whenKey": "lever.rewind.when",
+          "tier": "inferred",
+          "recommended": false
+        },
+        {
+          "lever": "recap",
+          "nowUsd": 0,
+          "nowTokens": 0,
+          "horizonUsd": 0,
+          "effectKey": "effect.none",
+          "whenKey": "lever.recap.when",
+          "tier": "inferred",
+          "recommended": false
+        },
+        {
+          "lever": "btw",
+          "nowUsd": null,
+          "nowTokens": 350100,
+          "horizonUsd": null,
+          "effectKey": "effect.none",
+          "whenKey": "lever.btw.when",
+          "tier": "estimated",
+          "recommended": false
+        },
+        {
+          "lever": "ttl",
+          "nowUsd": 0,
+          "nowTokens": 0,
+          "horizonUsd": 0,
+          "effectKey": "effect.ttl",
+          "whenKey": "lever.ttl.when",
+          "tier": "estimated",
+          "recommended": false
+        },
+        {
+          "lever": "model",
+          "nowUsd": 2.8007999999999997,
+          "nowTokens": 350100,
+          "horizonUsd": 2.8007999999999997,
+          "effectKey": "effect.rebuild",
+          "whenKey": "lever.model.when",
+          "tier": "estimated",
+          "recommended": false
+        }
+      ],
+      "recommendation": {
+        "lever": "compact",
+        "reasonKey": "recommend.cheapest",
+        "params": {
+          "lever": "compact",
+          "usd": 2.9059271999999994
+        },
+        "probeHint": false
+      },
+      "drivers": [
+        {
+          "key": "driver.ttl",
+          "params": {
+            "ttl": "1h",
+            "source": "request"
+          },
+          "tier": "measured"
+        },
+        {
+          "key": "driver.expiry",
+          "params": {
+            "source": "shield"
+          },
+          "tier": "inferred"
+        },
+        {
+          "key": "driver.remaining",
+          "params": {
+            "seconds": -169920,
+            "margin": 17
+          },
+          "tier": "inferred"
+        },
+        {
+          "key": "driver.pending_none",
+          "params": {},
+          "tier": "measured"
+        },
+        {
+          "key": "driver.native_unavailable",
+          "params": {},
+          "tier": "measured"
+        },
+        {
+          "key": "driver.eps",
+          "params": {
+            "eps": 0.01,
+            "n": 0,
+            "evidence": "low"
+          },
+          "tier": "estimated"
+        }
+      ],
+      "timeline": null,
+      "diff": null
+    },
+    "segment": "○ cache COLD since 01-01 16:40 · next prompt re-caches 350k ≈$2.80",
+    "check": "Cache  COLD  · expected read ≤ 1% (0.5%–3.0%) · confidence MEDIUM\n────────────────────────────────────────────────────────────────────────────────────────────────────\nLast request   15:40:02 (48h 12m ago)\nTTL            1 hour → expired 01-01 16:40\nPrefix         350,100 tokens\nSession        no native session data\nPending        none\nNext turn      warm ≈ $0.07 · cold ≈ $2.80\n               API-equivalent, prices 2026-11-03\n\nLevers\n                 continue               now $2.77 · next 5 turns $3.12\n               ▶ /compact               now $2.84 · next 5 turns $2.91\n                 /clear                 now $0.32 · next 5 turns $0.36\n                 /rewind                now cost unknown\n                 /recap                 now $0.00\n                 /btw                   now cost unknown\n                 TTL setting            now $0.00\n                 model / effort / fast  now $2.80\n\n→ Cheapest over the next 5 turns: /compact ($2.91).",
+    "exitCode": 40
+  }
+}

@@ -1,4 +1,6 @@
+import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
+import type { Engine } from 'claude-code/testing'
 
 import { engine, prompt, SESSION, START, T0 } from './engine'
 import type { Seen } from './engine'
@@ -105,4 +107,63 @@ test('a resumed session keeps its earlier history: new records start the next ch
   expect(seen.files.get(`${HISTORY}/000001.json`)!.text).toBe(earlier)
   const records = JSON.parse(seen.files.get(`${HISTORY}/000002.json`)!.text).records as { type: string; event?: { kind: string } }[]
   expect(records.find(r => r.type === 'event')?.event?.kind).toBe('rewind')
+})
+
+/** The bridge's snapshot for the test session, received at `at`, with `promptCache` as Claude Code reported it. */
+function placeSnapshot(seen: Seen, at: number, promptCache: Record<string, unknown> | undefined): void {
+  const payload = { session_id: SESSION, model: { id: 'claude-opus-5-5' }, version: '2.1.347', ...(promptCache !== undefined ? { prompt_cache: promptCache } : {}) }
+  seen.files.set(`/plugin-data/sessions/${SESSION}/snapshot.json`, { text: JSON.stringify({ v: 1, receivedAt: at, payload }), mtimeMs: at })
+}
+
+/** The engine stand-in for a model request that reads a warm 812k prefix. */
+function stepsAnswer(on: On): void {
+  on('turn.step', async function* (_, e) {
+    return {
+      turnId: e.turnId,
+      index: e.index,
+      answer: 'ok',
+      toolUses: [],
+      stopReason: 'end_turn' as const,
+      usage: { input_tokens: 12, output_tokens: 900, cache_read_input_tokens: 809458, cache_creation_input_tokens: 3000, ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 3000, model: 'claude-opus-5-5' },
+    }
+  })
+}
+
+/** Runs one model request through the plugin to its end. */
+async function step($: Engine): Promise<void> {
+  const stream = $.turn.step({ turnId: 't1', index: 0, model: 'claude-opus-5-5', messageCount: 3 })
+  for await (const _ of stream) {
+    // The stand-in streams nothing; the result is what the plugin records.
+  }
+  await stream.result
+}
+
+test('a resume is held when the status line wrote a snapshot without prompt_cache before the first prompt', async ($, on) => {
+  // The v0.1.2 live check: the new process's status line reported no cache 15 s
+  // before the prompt, which read as UNKNOWN and let a cold rebuild through.
+  const seen = engine(on)
+  on('classic.SessionStart', () => ({}))
+  placeHistory(seen)
+  placeSnapshot(seen, T0 - 15_000, undefined)
+  await $.session.start(START)
+  await $.classic.SessionStart(resumed(3 * 3600, false))
+  await seen.clock.advance(5_000)
+  expect(seen.statuses[seen.statuses.length - 1]).toMatch(/cache COLD/)
+  expect((await $.prompt.submit(prompt('where were we?'))).drop).toMatch(/^Token Shield: cache COLD/)
+  expect(await $.prompt.submit(prompt('where were we?'))).toEqual({ text: 'where were we?' })
+})
+
+test("a newer request outranks a two-day-old snapshot, as in the desktop app, which writes none", async ($, on) => {
+  const seen = engine(on, { surfaces: ['desktop'] })
+  stepsAnswer(on)
+  on('turn.complete', () => ({ text: '' }))
+  const old = T0 - 48 * 3_600_000
+  placeSnapshot(seen, old, { warm: true, caching_observed: true, ttl: '1h', expires_at: old / 1000 + 3600, recache_tokens_if_cold: 145_246 })
+  await $.session.start(START)
+  expect(seen.statuses[seen.statuses.length - 1]).toMatch(/cache COLD since \d\d-\d\d \d\d:\d\d .*145k/)
+  await step($)
+  await $.turn.complete({ turnId: 't1', answer: 'ok', durationMs: 1000, isAborted: false, reason: 'answer' })
+  const status = seen.statuses[seen.statuses.length - 1]
+  expect(status).toMatch(/^● cache HOT · 813k · warm until \d\d:\d\d$/)
+  expect(status).not.toContain('145k')
 })

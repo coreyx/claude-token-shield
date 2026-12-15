@@ -78,6 +78,20 @@ func FormatClock(ms float64, tzOffsetMin int, seconds bool) string {
 	return hm
 }
 
+// FormatWhen is a wall-clock time, with its date when it falls on another
+// local day than nowMs: HH:MM, or MM-DD HH:MM as the history table writes
+// it. An expiry two days back otherwise read as a time earlier today.
+func FormatWhen(ms, nowMs float64, tzOffsetMin int) string {
+	off := int64(tzOffsetMin) * 60_000
+	t := time.UnixMilli(int64(ms) + off).UTC()
+	n := time.UnixMilli(int64(nowMs) + off).UTC()
+	hm := FormatClock(ms, tzOffsetMin, false)
+	if t.Year() == n.Year() && t.YearDay() == n.YearDay() {
+		return hm
+	}
+	return two(int(t.Month())) + "-" + two(t.Day()) + " " + hm
+}
+
 // FormatDuration is a duration: 45s, 12m, 59m 48s, 2h 05m.
 func FormatDuration(totalSec float64) string {
 	s := int(math.Max(0, jsRound(totalSec)))

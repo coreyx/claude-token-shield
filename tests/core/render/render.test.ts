@@ -6,7 +6,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js'
 import { describe, expect, it } from 'vitest'
 
 import { renderCheck } from '../../../plugin/core/render/check'
-import { ASCII, fit, formatClock, formatDuration, formatTokensShort, formatUsd, glyphSet, UNICODE } from '../../../plugin/core/render/format'
+import { ASCII, fit, formatClock, formatDuration, formatWhen, formatTokensShort, formatUsd, glyphSet, UNICODE } from '../../../plugin/core/render/format'
 import { renderSegment } from '../../../plugin/core/render/segment'
 import type { RenderOptions } from '../../../plugin/core/render/segment'
 import { outcome } from '../../../plugin/core/view/view'
@@ -233,6 +233,15 @@ describe('format helpers', () => {
     expect([6.4998, 0.004, 0].map(formatUsd)).toEqual(['$6.50', '<$0.01', '$0.00'])
     expect(formatClock(Date.UTC(2026, 0, 1, 23, 30, 5), 90, true)).toBe('01:00:05')
     expect(fit('abcdefgh', 5, '…')).toBe('abcd…')
+  })
+
+  it('adds the date to a time on another local day', () => {
+    const now = Date.UTC(2026, 11, 15, 5, 3)
+    // 21:03 the evening before in UTC−8 is still the same local day as 05:03 UTC.
+    expect(formatWhen(Date.UTC(2026, 11, 15, 4, 0), now, -480)).toBe('20:00')
+    expect(formatWhen(Date.UTC(2026, 11, 13, 8, 7), now, -480)).toBe('12-13 00:07')
+    expect(formatWhen(Date.UTC(2026, 11, 13, 8, 7), now, 0)).toBe('12-13 08:07')
+    expect(formatWhen(now + 3_600_000, now, 0)).toBe('06:03')
     expect(fit('abcdefgh', 2, '...')).toBe('ab')
     expect(fit('abc', 5, '…')).toBe('abc')
   })

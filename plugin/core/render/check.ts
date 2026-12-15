@@ -11,7 +11,7 @@ import type { Rules, Strings } from '../data/types';
 import type { Tier } from '../model/types';
 import { HORIZON_TURNS } from '../recommend/levers';
 import type { CheckView } from '../view/view';
-import { fit, formatClock, formatDuration, formatPercent, formatTokensLong, formatUsd, glyphParams, wrap } from './format';
+import { fit, formatClock, formatDuration, formatPercent, formatTokensLong, formatUsd, formatWhen, glyphParams, wrap } from './format';
 import type { GlyphSet } from './format';
 
 /** What rendering the check needs besides the view. */
@@ -52,6 +52,8 @@ export function renderCheck(view: CheckView, width: number, o: CheckRenderOption
     formatString(o.strings, key, { ...glyphParams(g), ...params });
   const verbose = view.mode === 'verbose';
   const clock = (ms: number, seconds = false) => formatClock(ms, o.tzOffsetMin, seconds);
+  // Expiry times carry their date when it isn't the view's day.
+  const when = (ms: number) => formatWhen(ms, view.at, o.tzOffsetMin);
   const shortTags = verbose && width < SHORT_TAGS_BELOW;
   const tierKey = shortTags ? 'tier_short' : 'tier';
   const tag = (tier: Tier | 'absent'): string => (verbose ? t(`${tierKey}.${tier === 'absent' ? 'inferred' : tier}`) : '');
@@ -84,7 +86,7 @@ export function renderCheck(view: CheckView, width: number, o: CheckRenderOption
     lines.push(g.rule.repeat(width));
     if (view.lastRequest !== null) row(t('check.label.last_request'), t('check.last_request', lastRequestParams(view, clock)), view.lastRequest.tier);
     lines.push('');
-    row(null, t('check.recommend', { text: recommendationText(view, t, clock) }));
+    row(null, t('check.recommend', { text: recommendationText(view, t, when) }));
     return lines.map(l => l.trimEnd()).join('\n');
   }
   const prob = formatProbability(view.pHit, o.display, o.strings, g) ?? '';
@@ -112,7 +114,7 @@ export function renderCheck(view: CheckView, width: number, o: CheckRenderOption
   const ttl = view.ttl.value !== null ? ttlWords(view.ttl.value) : t('check.ttl_unknown');
   const expiry = view.expiresAt.value;
   const ttlKey = expiry === null ? 'check.ttl_no_expiry' : expiry > view.at ? 'check.ttl' : 'check.ttl_expired';
-  row(t('check.label.ttl'), t(ttlKey, { ttl, time: expiry !== null ? clock(expiry) : '' }), view.expiresAt.tier);
+  row(t('check.label.ttl'), t(ttlKey, { ttl, time: expiry !== null ? when(expiry) : '' }), view.expiresAt.tier);
   if (verbose) {
     const at = (ms: number | null) => (ms === null ? t('check.unknown_value') : clock(ms, true));
     row(t('check.label.expiry'), t('check.expiry', { native: at(view.expiry.native), shield: at(view.expiry.shield), drift: view.expiry.driftSec === null ? '0s' : `${view.expiry.driftSec}s` }), 'inferred');
@@ -200,7 +202,7 @@ export function renderCheck(view: CheckView, width: number, o: CheckRenderOption
   }
 
   lines.push('');
-  row(null, t('check.recommend', { text: recommendationText(view, t, clock) }), 'estimated');
+  row(null, t('check.recommend', { text: recommendationText(view, t, when) }), 'estimated');
   if (view.recommendation.probeHint) {
     const probe = view.levers.find(l => l.lever === 'probe');
     row('', t('check.probe_hint', { warm: usd(c?.warmUsd ?? null), cold: usd(c?.coldUsd ?? probe?.nowUsd ?? null) }), 'estimated');

@@ -1,5 +1,15 @@
 # Release notes
 
+## Token Shield 0.1.3 (2026-12-14)
+
+Fixes from the 0.1.2 checks. Update with `/plugin update token-shield` and restart Claude Code.
+
+### Fixed
+
+- **Resumed sessions are now really guarded from their first prompt.** 0.1.2 picked a resumed session up from its own history, but the status line reports the new process before its first request, with no cache figures yet. That report read as an unknown state, so the first prompt still went through. Token Shield now looks past it to the session's history, and holds the prompt when the cache has gone cold.
+- **The desktop app follows your newest request.** The desktop app has no status line, so the last cache report it had could be days old, left by an earlier terminal session. Token Shield went on showing that report's figures after newer requests. It now uses Claude Code's cache figures only while they're newer than your last request.
+- **Times on another day show their date.** An expiry from yesterday or earlier now reads "expired at 12-13 00:07", not "expired at 00:07", which looked like earlier today.
+
 ## Token Shield 0.1.2 (2026-12-12)
 
 One fix, found in the 0.1.1 checks. Update with `/plugin update token-shield` and restart Claude Code.

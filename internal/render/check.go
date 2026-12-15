@@ -21,6 +21,8 @@ func Check(v View, w int, o Options) string {
 	t := o.t()
 	verbose := v.Mode == "verbose"
 	clock := func(ms float64, seconds bool) string { return FormatClock(ms, o.TzOffsetMin, seconds) }
+	// Expiry times carry their date when it isn't the view's day.
+	when := func(ms float64) string { return FormatWhen(ms, v.At, o.TzOffsetMin) }
 	shortTags := verbose && w < shortTagsBelow
 	tierKey := "tier."
 	if shortTags {
@@ -95,7 +97,7 @@ func Check(v View, w int, o Options) string {
 			row(lbl("check.label.last_request"), t("check.last_request", lastRequestParams(v, clock)), tier(v.LastRequest.Tier))
 		}
 		lines = append(lines, "")
-		row(nil, t("check.recommend", map[string]string{"text": recommendationText(v, t, clock)}), nil)
+		row(nil, t("check.recommend", map[string]string{"text": recommendationText(v, t, when)}), nil)
 		return finish()
 	}
 	prob, _ := FormatProbability(v.PHit, o.Display, o.Strings, g)
@@ -162,7 +164,7 @@ func Check(v View, w int, o Options) string {
 	}
 	key, tm := "check.ttl_no_expiry", ""
 	if v.ExpiresAt.Value != nil {
-		tm = clock(*v.ExpiresAt.Value, false)
+		tm = when(*v.ExpiresAt.Value)
 		key = "check.ttl_expired"
 		if *v.ExpiresAt.Value > v.At {
 			key = "check.ttl"
@@ -317,7 +319,7 @@ func Check(v View, w int, o Options) string {
 	}
 
 	lines = append(lines, "")
-	row(nil, t("check.recommend", map[string]string{"text": recommendationText(v, t, clock)}), tier(native.Estimated))
+	row(nil, t("check.recommend", map[string]string{"text": recommendationText(v, t, when)}), tier(native.Estimated))
 	if v.Recommendation.ProbeHint {
 		var warm, cold *float64
 		if c != nil {
@@ -405,14 +407,14 @@ func viewUnknownReason(v View, t translator) string {
 }
 
 // recommendationText is the recommendation as one line.
-func recommendationText(v View, t translator, clock func(float64, bool) string) string {
+func recommendationText(v View, t translator, when func(float64) string) string {
 	r := v.Recommendation
 	params := map[string]string{}
 	for k, val := range r.Params {
 		params[k] = paramString(val)
 	}
 	if e, ok := r.Params["expiresAt"].(float64); ok {
-		params["time"] = clock(e, false)
+		params["time"] = when(e)
 	}
 	if u, ok := r.Params["usd"].(float64); ok {
 		params["cost"] = FormatUSD(u)

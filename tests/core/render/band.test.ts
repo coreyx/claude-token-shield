@@ -55,6 +55,16 @@ describe('gate text', () => {
     )
   })
 
+  it('dates an expiry from another day, as a desktop session idle for two days shows it', () => {
+    const { d, view } = decide('COLD')
+    const later = { ...view, at: view.at + 48 * 3_600_000 }
+    expect(view.expiresAt.value).not.toBeNull()
+    const expired = new Date(view.expiresAt.value!).toISOString()
+    const stamp = `${expired.slice(5, 10)} ${expired.slice(11, 16)}`
+    expect(gateText(d, later, 'compact', base)).toContain(`(expired at ${stamp})`)
+    expect(gateText(d, view, 'compact', base)).toContain(`(expired at ${expired.slice(11, 16)})`)
+  })
+
   it('names what invalidated the cache, and falls back to /compact for a non-command lever', () => {
     const { d, view } = decide('INVALIDATED')
     expect(gateText(d, view, 'continue', base)).toMatch(/\(.+ invalidated it\)\..*or \/compact first\.$/)

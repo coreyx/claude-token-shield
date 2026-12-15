@@ -43,6 +43,8 @@ interface Scenario {
   readonly cache: Record<string, unknown>
   readonly overrides?: Record<string, unknown>
   readonly extra?: Fact[]
+  /** A session that has made no request yet, so nothing says where its cache stands. */
+  readonly fresh?: boolean
 }
 
 const WARM_UNTIL = utc(16, 40, 2) / 1000
@@ -57,7 +59,7 @@ const SCENARIOS: Record<CacheState, Scenario> = {
     extra: [{ kind: 'event', event: { ts: utc(15, 50), kind: 'model_switch', detail: { from: 'claude-opus-5-5', to: 'claude-sonnet-5-5' } } }],
   },
   COLD: { now: utc(17, 30, 0), cache: { warm: false, expires_at: null } },
-  UNKNOWN: { now: utc(15, 52, 2), cache: {}, overrides: { prompt_cache: undefined } },
+  UNKNOWN: { now: utc(15, 52, 2), cache: {}, overrides: { prompt_cache: undefined }, fresh: true },
 }
 
 /** Everything a renderer test needs for one state. */
@@ -76,7 +78,7 @@ export interface Built {
  */
 export function scenarioInput(which: CacheState): { now: number; facts: unknown[] } {
   const sc = SCENARIOS[which]
-  const facts = [...requests(), ...(sc.extra ?? [])].map(f => (f.kind === 'request' ? { kind: 'request', request: f.request } : f))
+  const facts = [...(sc.fresh ? [] : requests()), ...(sc.extra ?? [])].map(f => (f.kind === 'request' ? { kind: 'request', request: f.request } : f))
   return { now: sc.now, facts: [...facts, { kind: 'snapshot', receivedAt: sc.now, payload: payload(sc.overrides ?? {}, sc.cache) }] }
 }
 
@@ -84,7 +86,7 @@ export function scenarioInput(which: CacheState): { now: number; facts: unknown[
 export function build(which: CacheState): Built {
   const sc = SCENARIOS[which]
   const snapshot = parseSnapshot(payload(sc.overrides ?? {}, sc.cache), sc.now)
-  const state = [...requests(), ...(sc.extra ?? []), { kind: 'snapshot', snapshot } as Fact].reduce(reduce, initialState())
+  const state = [...(sc.fresh ? [] : requests()), ...(sc.extra ?? []), { kind: 'snapshot', snapshot } as Fact].reduce(reduce, initialState())
   const a = assess(state, sc.now, params)
   const cost = nextTurnCost({ prefixTokens: 812470, model: 'claude-opus-5-5', ttl: '1h', provider: 'firstParty', at: sc.now }, prices)
   const quotes = quoteLevers(a, state, { prices, model: 'claude-opus-5-5', provider: 'firstParty', now: sc.now })

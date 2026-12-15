@@ -297,3 +297,68 @@ describe('display caps (AC 2.6)', () => {
     expect(assessmentProbability(at(warmState(48 * 60)), rules.display, strings)).toBe('≥ 99%')
   })
 })
+
+describe('snapshots a request or a resume has superseded', () => {
+  const HOUR = 3_600_000
+  /** A snapshot received at `receivedAtMs`, from the shared payload with `overrides` and `cache` applied. */
+  const snapshotAt = (receivedAtMs: number, overrides: Record<string, unknown> = {}, cache: Record<string, unknown> = {}): Fact => ({
+    kind: 'snapshot',
+    snapshot: parseSnapshot(payload(overrides, cache), receivedAtMs),
+  })
+  /** A resume Claude Code reported at MS, `idleSec` after its last response. */
+  const resumedAt = (idleSec: number): Fact => ({ kind: 'resume', resume: { ts: MS, source: 'resume', secondsSinceLastResponse: idleSec, ttl: '1h' } })
+
+  it('is COLD on a resume whose process wrote a snapshot without prompt_cache before its first prompt', () => {
+    // History replayed a request 2 h ago on a 1h TTL; the new process's status line then reported no cache yet.
+    const s = plus(initialState(), { kind: 'request', request: request(MS - 2 * HOUR) }, resumedAt(2 * 3600 - 5), snapshotAt(MS - 15_000, { prompt_cache: undefined }))
+    const a = at(s)
+    expect(a.state).toBe('COLD')
+    expect(a.nativeUnavailable).toBe(true)
+    expect(a.stale).toBe(false)
+  })
+
+  it('is COLD from the replayed history alone when the empty snapshot comes before any resume', () => {
+    const s = plus(initialState(), { kind: 'request', request: request(MS - 2 * HOUR) }, snapshotAt(MS - 15_000, { prompt_cache: undefined }))
+    expect(at(s).state).toBe('COLD')
+  })
+
+  it('follows a newer request over a two-day-old snapshot, as in the desktop app', () => {
+    const old = MS - 48 * HOUR
+    const s = plus(
+      initialState(),
+      snapshotAt(old, {}, { warm: true, expires_at: old / 1000 + 3600, recache_tokens_if_cold: 145_246 }),
+      { kind: 'request', request: request(MS - 60_000, { usage: { input: 2, read: 0, write5m: 0, write1h: 155_301, output: 5 } }) },
+    )
+    const a = at(s)
+    expect(a.state).toBe('HOT')
+    expect(a.expiresAt).toEqual({ tier: 'inferred', value: MS - 60_000 + HOUR })
+    expect(a.prefixTokens).toEqual({ tier: 'inferred', value: 155_308 })
+    expect(a.stale).toBe(false)
+    expect(a.driftSec).toBeNull()
+  })
+
+  it('is UNKNOWN in a fresh session whose snapshot carries no prompt_cache', () => {
+    const a = at(plus(initialState(), snapshotAt(MS - 5_000, { prompt_cache: undefined })))
+    expect(a.state).toBe('UNKNOWN')
+    expect(a.unknownReason).toBe('no_response')
+  })
+
+  it('keeps a snapshot newer than the last request, with its own expiry and prefix', () => {
+    const s = plus(initialState(), { kind: 'request', request: request(MS - 60_000) }, snapshotAt(MS - 50_000, {}, { expires_at: T0 + 2880, recache_tokens_if_cold: 812_470 }))
+    const a = at(s)
+    expect(a.state).toBe('HOT')
+    expect(a.expiresAt).toEqual({ tier: 'inferred', value: (T0 + 2880) * 1000 })
+    expect(a.prefixTokens.tier).not.toBe('absent')
+    expect(a.prefixTokens).toMatchObject({ value: 812_470 })
+    expect(a.nativeUnavailable).toBe(false)
+  })
+
+  it("uses the resume's timing over a snapshot older than the last response it reports", () => {
+    // The snapshot is from 3 h back; Claude Code says its last response was 10 minutes ago.
+    const s = plus(initialState(), snapshotAt(MS - 3 * HOUR, {}, { warm: true, expires_at: (MS - 2 * HOUR) / 1000 }), resumedAt(600))
+    const a = at(s)
+    expect(a.state).toBe('HOT')
+    expect(a.expiresAt).toEqual({ tier: 'inferred', value: MS - 600_000 + HOUR })
+    expect(a.drivers.map(d => d.key)).toContain('driver.resume')
+  })
+})
