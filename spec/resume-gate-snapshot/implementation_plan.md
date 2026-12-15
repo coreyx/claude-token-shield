@@ -94,7 +94,7 @@ The v0.1.2 live checks found that the submit gate still lets the first cold prom
 ### Changelog
 
 #### [MODIFY] `CHANGELOG.md`
-- [ ] **TASK-9:** Under `[Unreleased]`, `Fixed`:
+- [x] **TASK-9:** Under `[Unreleased]`, `Fixed`:
   - the gate now holds the first cold prompt of a resumed session even when the status line has already written a snapshot
   - the desktop app's band and status follow the newest request instead of an older snapshot
   - expiry times on another day show their date

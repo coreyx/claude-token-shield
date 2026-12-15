@@ -4,6 +4,12 @@ All notable changes to Token Shield are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- The gate now holds the first prompt of a resumed session whose cache has gone cold, even when the status line has already reported the new process. Before its first request, that report carries no cache figures, and it had read as an unknown state, which let the prompt through.
+- In the desktop app, which has no status line, the band and status follow the newest request instead of a snapshot left over from an earlier terminal session. The same rule applies everywhere: Claude Code's cache figures count only while they are newer than the last request.
+- An expiry time on another day shows its date, as in "expired at 12-13 00:07", instead of reading as a time earlier today.
+
 ## [0.1.2] - 2026-12-12
 
 ### Fixed
