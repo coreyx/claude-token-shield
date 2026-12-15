@@ -208,5 +208,7 @@ export const CASES: readonly CaseInput[] = [
     now: at(15, 52, 2),
     facts: [snap(at(14, 0) - 48 * 3_600_000, { warm: true, expires_at: sec(at(15, 0) - 48 * 3_600_000), recache_tokens_if_cold: 145246 }), ...requests()],
   },
+  // Two days on, an expiry from another day carries its date in the segment and the check.
+  { ...base, name: 'cold-two-days-later', now: at(15, 52, 2) + 48 * 3_600_000, facts: requests() },
   { ...base, name: 'no-bridge-verbose', now: at(15, 52, 2), mode: 'verbose', defaultModel: 'claude-opus-5-5', facts: requests() },
 ]

@@ -10,7 +10,7 @@ import type { Notification } from '../notify/notify';
 import type { CheckView } from '../view/view';
 import { recommendationText } from './check';
 import type { CheckRenderOptions } from './check';
-import { formatClock, formatTokensLong, formatUsd, glyphParams } from './format';
+import { formatClock, formatTokensLong, formatUsd, formatWhen, glyphParams } from './format';
 
 /** The states that show the band (REQ-9.0.3); it is hidden in all others. */
 const BAND_STATES = new Set(['EXPIRING', 'COLD', 'INVALIDATED']);
@@ -26,7 +26,8 @@ export function bandText(view: CheckView, o: CheckRenderOptions): string | null 
   if (!BAND_STATES.has(view.state)) return null;
   const t = (key: string, params: Record<string, string | number> = {}): string =>
     formatString(o.strings, key, { ...glyphParams(o.glyphs), ...params });
-  const clock = (ms: number) => formatClock(ms, o.tzOffsetMin);
+  // Expiry times carry their date when it isn't the view's day.
+  const clock = (ms: number) => formatWhen(ms, view.at, o.tzOffsetMin);
   const c = view.cost;
   const usd = c === null ? null : view.state === 'EXPIRING' ? (c.coldUsd !== null && c.warmUsd !== null ? c.coldUsd - c.warmUsd : null) : c.coldUsd;
   const cost = c !== null && c.showDollars && usd !== null ? t('band.cost', { cost: formatUsd(usd) }) : '';
@@ -78,7 +79,7 @@ export function gateText(d: GateDecision, view: CheckView, lever: string, o: Che
     view.state === 'INVALIDATED'
       ? t('detail.INVALIDATED', { cause: pendingCause !== undefined ? t(`event.${pendingCause}`) : t('check.unknown_value') })
       : view.expiresAt.value !== null
-        ? t('detail.COLD', { time: formatClock(view.expiresAt.value, o.tzOffsetMin) })
+        ? t('detail.COLD', { time: formatWhen(view.expiresAt.value, view.at, o.tzOffsetMin) })
         : t('detail.COLD_untimed');
   const text = t(d.reasonKey ?? 'gate.hold', {
     state: String(p.state ?? view.state),
@@ -102,7 +103,7 @@ export function gateText(d: GateDecision, view: CheckView, lever: string, o: Che
 export function recommendationLine(view: CheckView, o: CheckRenderOptions): string {
   const t = (key: string, params: Record<string, string | number> = {}): string =>
     formatString(o.strings, key, { ...glyphParams(o.glyphs), ...params });
-  return t('band.advice', { text: recommendationText(view, t, (ms: number) => formatClock(ms, o.tzOffsetMin)) });
+  return t('band.advice', { text: recommendationText(view, t, (ms: number) => formatWhen(ms, view.at, o.tzOffsetMin)) });
 }
 
 /** Drops the "≈ $x" pair from a catalog string rendered without dollars, and tidies the spacing it leaves. */
