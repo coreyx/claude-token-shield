@@ -11,7 +11,7 @@ import { presentCost } from '../cost/cost';
 import type { PlanShare } from '../cost/planshare';
 import { formatString } from '../data/load';
 import type { Rules, Strings } from '../data/types';
-import { formatClock, formatTokensShort, formatUsd, glyphParams } from './format';
+import { formatTokensShort, formatUsd, formatWhen, glyphParams } from './format';
 import type { GlyphSet } from './format';
 
 /** What rendering needs besides the assessment and cost. */
@@ -39,7 +39,7 @@ export function renderSegment(
   const t = (key: string, params: Record<string, string | number> = {}): string =>
     formatString(o.strings, key, { ...glyphParams(o.glyphs), ...params });
   const tokens = a.prefixTokens.tier !== 'absent' ? formatTokensShort(a.prefixTokens.value) : t('check.unknown_value');
-  const time = a.expiresAt.tier !== 'absent' ? formatClock(a.expiresAt.value, o.tzOffsetMin) : undefined;
+  const time = a.expiresAt.tier !== 'absent' ? formatWhen(a.expiresAt.value, a.at, o.tzOffsetMin) : undefined;
   // EXPIRING quotes what waiting would cost (the penalty); not-warm states quote the full rebuild.
   const costText = rebuildCost(cost, o, a.state === 'EXPIRING' ? 'penalty' : 'cold');
   const prob = assessmentProbability(a, o.display, o.strings, o.glyphs) ?? '';

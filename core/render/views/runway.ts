@@ -3,7 +3,7 @@
 import type { Assessment } from '../../assess/types';
 import type { NextTurnCost } from '../../cost/cost';
 import type { CheckRenderOptions } from '../check';
-import { fit, formatClock, formatUsd } from '../format';
+import { fit, formatUsd, formatWhen } from '../format';
 import { fmt } from './cells';
 
 /**
@@ -18,7 +18,8 @@ import { fmt } from './cells';
  */
 export function renderRunway(a: Assessment, cost: NextTurnCost | null, width: number, o: CheckRenderOptions): string {
   const t = fmt(o);
-  const clock = (ms: number) => formatClock(ms, o.tzOffsetMin);
+  // A long-past expiry carries its date, so the timeline doesn't read as today's.
+  const clock = (ms: number) => formatWhen(ms, a.at, o.tzOffsetMin);
   // An UNKNOWN cache has no timeline worth drawing, whatever expiry is on record.
   if (a.state === 'UNKNOWN' || a.expiresAt.tier === 'absent' || a.ttl.tier === 'absent') return fit(t('view.runway.unknown'), width, o.glyphs.ellipsis);
   const expiry = a.expiresAt.value;
