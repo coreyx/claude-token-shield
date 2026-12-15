@@ -78,6 +78,10 @@ Every existing Vitest, Go and mod test still passes. No existing parity fixture 
    2. After the reply, the status and `/cache-check` should show the new request: HOT, with its prefix, and "Last request" a few seconds ago. The old snapshot's 145,246 should not appear.
 3. **Afterwards:** put `thresholdTokens` back to 250000.
 
+### Results
+- **Resume gate (terminal):** **Passed**, run by hand on a session idle for two days, with the branch build loaded through `--plugin-dir`. The build loaded with `--plugin-dir` keeps its settings apart from the installed copy, so the installed copy's threshold was never changed.
+- **Desktop band:** not run yet. The desktop app loads the installed release, so this check waits for v0.1.3.
+
 ## Follow-ups
 - **The release:** shipping this as v0.1.3 is done through `prepare-release` when asked. One commit is `feat(render)` (the date format helper), so the automatic bump detection will propose a minor version. Confirm patch (0.1.3) at that step.
 - **The runway:** in the INVALIDATED and COLD states it still says "Act before HH:MM ≈ $0.02", even after that time. This needs its own spec.
