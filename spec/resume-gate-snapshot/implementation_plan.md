@@ -46,7 +46,7 @@ The v0.1.2 live checks found that the submit gate still lets the first cold prom
   - The model and version read from `live` instead of `snap`, falling back to `touch.model` as now.
   - `nativeUnavailable` becomes `pc === null`, so the existing confidence cap applies whenever Token Shield works from its own inference.
   - `stale` is true only when `pc !== null` and the snapshot is older than `staleSnapshotSec`. A superseded snapshot no longer forces UNCERTAIN, which would otherwise have stuck the desktop app there.
-- [ ] **TASK-2:** Change when a session counts as having no response yet.
+- [x] **TASK-2:** Change when a session counts as having no response yet.
   - `resume` counts when `pc === null && touch === null`, instead of only when `snap === null && touch === null`.
   - The `no_response` UNKNOWN check becomes `pc === null && touch === null && !resumeKnown`. A snapshot without `prompt_cache` no longer hides a recorded request or the resume details.
   - A fresh session, with no history and no resume, is still UNKNOWN until its first request, as now.

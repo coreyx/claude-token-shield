@@ -49,10 +49,12 @@ export function assess(state: SessionState, now: number, p: AssessParams): Asses
   const pc = snap?.promptCache ?? null;
   const drivers: Driver[] = [];
 
-  // A resumed or forked session before its first snapshot or request: its
-  // timing follows from how long ago the last response was and the last
-  // recorded TTL (REQ-11, inferred). Any snapshot or request supersedes it.
-  const resume = snap === null && touch === null ? state.resume : null;
+  // A resumed or forked session before Claude Code reports its cache or a
+  // request is seen: its timing follows from how long ago the last response
+  // was and the last recorded TTL (REQ-11, inferred). A snapshot without
+  // prompt_cache, which a resumed process writes before its first request,
+  // reports nothing and doesn't supersede it.
+  const resume = pc === null && touch === null ? state.resume : null;
   const ttl: Tiered<Ttl> = resume?.ttl !== undefined ? { tier: 'inferred', value: resume.ttl } : pickTtl(pc?.ttl, touch?.ttl);
   const ttlValue = valueOf(ttl);
   const resumeExpiry =
@@ -131,7 +133,9 @@ export function assess(state: SessionState, now: number, p: AssessParams): Asses
   if (version !== undefined && compareVersions(version, rules.minClaudeCodeVersion) < 0) {
     return unknown('version', { key: 'driver.version', params: { version, min: rules.minClaudeCodeVersion }, tier: 'measured' });
   }
-  if ((snap !== null && pc === null) || (snap === null && touch === null && !resumeKnown)) {
+  // Only when nothing at all says where the cache stands: a recorded request
+  // or a resume's timing outranks a snapshot that carries no cache figures.
+  if (pc === null && touch === null && !resumeKnown) {
     return unknown('no_response', { key: 'driver.no_response', params: {}, tier: 'measured' });
   }
   if (pc !== null && valueOf(pc.cachingObserved) === false) {
