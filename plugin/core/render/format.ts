@@ -84,6 +84,23 @@ export function formatClock(ms: number, tzOffsetMin: number, seconds = false): s
   return seconds ? `${hm}:${two(d.getUTCSeconds())}` : hm;
 }
 
+/**
+ * A wall-clock time, with its date when it falls on another local day than
+ * `nowMs`: `HH:MM`, or `MM-DD HH:MM` as the history table writes it. An
+ * expiry two days back otherwise read as a time earlier today.
+ *
+ * @param ms epoch ms
+ * @param nowMs the moment the text is for, epoch ms
+ * @param tzOffsetMin minutes east of UTC
+ */
+export function formatWhen(ms: number, nowMs: number, tzOffsetMin: number): string {
+  const d = new Date(ms + tzOffsetMin * 60_000);
+  const n = new Date(nowMs + tzOffsetMin * 60_000);
+  const sameDay = d.getUTCFullYear() === n.getUTCFullYear() && d.getUTCMonth() === n.getUTCMonth() && d.getUTCDate() === n.getUTCDate();
+  const hm = formatClock(ms, tzOffsetMin);
+  return sameDay ? hm : `${two(d.getUTCMonth() + 1)}-${two(d.getUTCDate())} ${hm}`;
+}
+
 /** A duration: `45s`, `12m`, `59m 48s` (under an hour, seconds when not a whole minute), `2h 05m`. */
 export function formatDuration(totalSec: number): string {
   const s = Math.max(0, Math.round(totalSec));

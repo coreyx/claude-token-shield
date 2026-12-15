@@ -77,7 +77,7 @@ The v0.1.2 live checks found that the submit gate still lets the first cold prom
 ### Times on another day
 
 #### [MODIFY] `plugin/core/render/format.ts` and `internal/render/format.go`
-- [ ] **TASK-6:** Add `formatWhen(ms, nowMs, tzOffsetMin)` (Go: `FormatWhen`). It returns `HH:MM` when `ms` falls on the same local day as `nowMs`, and `MM-DD HH:MM` otherwise, the form the history table already uses.
+- [x] **TASK-6:** Add `formatWhen(ms, nowMs, tzOffsetMin)` (Go: `FormatWhen`). It returns `HH:MM` when `ms` falls on the same local day as `nowMs`, and `MM-DD HH:MM` otherwise, the form the history table already uses.
 
 #### [MODIFY] `plugin/core/render/band.ts`, `segment.ts`, `check.ts`, `views/runway.ts`; `internal/render/check.go`, `segment.go`
 - [ ] **TASK-7:** Use `formatWhen` for expiry times: "expired at", "COLD since", "warm until", "send by", and the recommendation's time. Pass the assessment's `at` as `nowMs`. Request start times in the timeline and the map stay `HH:MM:SS`.
