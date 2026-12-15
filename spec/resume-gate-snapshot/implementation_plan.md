@@ -72,7 +72,7 @@ The v0.1.2 live checks found that the submit gate still lets the first cold prom
   The mod and the status line must reach the same state from the same inputs.
 
 #### [MODIFY] `tests/parity/cases.ts` and `fixtures/parity/`
-- [ ] **TASK-5:** Add parity cases for TASK-3's first two scenarios and regenerate their fixtures with `UPDATE_PARITY=1`. Check that existing fixtures change only where this fix intends: a snapshot that a newer request supersedes. Report any that change.
+- [x] **TASK-5:** Add parity cases for TASK-3's first two scenarios and regenerate their fixtures with `UPDATE_PARITY=1`. Check that existing fixtures change only where this fix intends: a snapshot that a newer request supersedes. Report any that change.
 
 ### Times on another day
 

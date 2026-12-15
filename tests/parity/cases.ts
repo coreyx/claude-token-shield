@@ -189,5 +189,24 @@ export const CASES: readonly CaseInput[] = [
     now: at(15, 52, 2),
     facts: [...requests(), { kind: 'resume', resume: { ts: at(15, 52), source: 'resume', secondsSinceLastResponse: 715, contextTokens: 812470, likelyExpired: false, ttl: '1h' } }],
   },
+  // A resumed process writes a snapshot without prompt_cache before its first prompt: the
+  // replayed history still says the cache went cold. Two days on, a desktop session's
+  // last snapshot is superseded by the requests made since.
+  {
+    ...base,
+    name: 'resume-cold-empty-snapshot',
+    now: at(17, 52, 2),
+    facts: [
+      ...requests(),
+      { kind: 'resume', resume: { ts: at(17, 52), source: 'resume', secondsSinceLastResponse: 7915, contextTokens: 812470, likelyExpired: true, ttl: '1h' } },
+      snap(at(17, 51, 45), {}, { prompt_cache: undefined }),
+    ],
+  },
+  {
+    ...base,
+    name: 'hot-requests-after-old-snapshot',
+    now: at(15, 52, 2),
+    facts: [snap(at(14, 0) - 48 * 3_600_000, { warm: true, expires_at: sec(at(15, 0) - 48 * 3_600_000), recache_tokens_if_cold: 145246 }), ...requests()],
+  },
   { ...base, name: 'no-bridge-verbose', now: at(15, 52, 2), mode: 'verbose', defaultModel: 'claude-opus-5-5', facts: requests() },
 ]
