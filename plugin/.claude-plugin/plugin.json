@@ -1,6 +1,6 @@
 {
   "name": "token-shield",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Prompt-cache awareness for long Claude Code sessions: trustworthy cache state, priced levers, and guards before expensive rebuilds.",
   "author": { "name": "coreyx" },
   "homepage": "https://github.com/coreyx/claude-token-shield",

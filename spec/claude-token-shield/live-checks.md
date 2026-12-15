@@ -165,6 +165,19 @@ Found during this check:
 
 TASK-39's clean-machine installs on macOS and Linux are deferred at the user's choice; Windows is covered by the marketplace installs above.
 
+## Check on v0.1.2
+
+The released v0.1.2 was installed from the marketplace into `throwaway-project` and run in the terminal and the desktop app, on Windows.
+
+| Check | Result |
+|---|---|
+| Gate on a resumed session (terminal) | **Fail**: the first prompt after a resume went through on a cold cache |
+| Band in the desktop app | **Fail**: after a new request, the band still showed a two-day-old snapshot's COLD figures |
+
+- **Why the resume check failed.** The resumed process's status line wrote a snapshot with no cache figures 15 seconds before the first prompt. The assessor read that as UNKNOWN before looking at the session's history.
+- **Why the desktop check failed.** The desktop app has no status line, so `snapshot.json` stayed as an earlier terminal run left it. Its expiry and re-cache figures outranked the newer request.
+- Both are fixed in v0.1.3 ([resume-gate-snapshot](../resume-gate-snapshot/walkthrough.md)). The resume gate passed by hand on the branch build. The desktop band is checked on the released v0.1.3.
+
 ## Before you share any capture
 
 Crop or redact tab titles, usernames, file paths, notifications and anything else on screen that isn't Token Shield (see the privacy rules). Captures are for the walkthrough; attach them only once they're clean.

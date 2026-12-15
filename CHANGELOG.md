@@ -4,6 +4,10 @@ All notable changes to Token Shield are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-14
+
+Fixes from the 0.1.2 checks.
+
 ### Fixed
 
 - The gate now holds the first prompt of a resumed session whose cache has gone cold, even when the status line has already reported the new process. Before its first request, that report carries no cache figures, and it had read as an unknown state, which let the prompt through.
