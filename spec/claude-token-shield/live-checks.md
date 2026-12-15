@@ -176,7 +176,19 @@ The released v0.1.2 was installed from the marketplace into `throwaway-project` 
 
 - **Why the resume check failed.** The resumed process's status line wrote a snapshot with no cache figures 15 seconds before the first prompt. The assessor read that as UNKNOWN before looking at the session's history.
 - **Why the desktop check failed.** The desktop app has no status line, so `snapshot.json` stayed as an earlier terminal run left it. Its expiry and re-cache figures outranked the newer request.
-- Both are fixed in v0.1.3 ([resume-gate-snapshot](../resume-gate-snapshot/walkthrough.md)). The resume gate passed by hand on the branch build. The desktop band is checked on the released v0.1.3.
+- Both are fixed in v0.1.3 ([resume-gate-snapshot](../resume-gate-snapshot/walkthrough.md)).
+
+## Check on v0.1.3
+
+| Check | Result |
+|---|---|
+| Gate on a resumed session (terminal) | **Pass**, on the branch build before release: a session idle for two days was held on its first prompt and went through when sent again |
+| Band in the desktop app | **Pass**, on the released v0.1.3: the same two-day-old snapshot was still on disk |
+
+Details of the desktop check:
+- **Before the prompt:** the band showed COLD, with 155,308 tokens to re-cache. That figure came from the session's last request, not the snapshot's 145,246.
+- **After the reply:** the band cleared, and `/cache-check` showed HOT at about 155k, with the last request a minute earlier.
+- **The date:** the expiry fell after midnight, and `/cache-check` showed it as "warm until 12-15 00:50".
 
 ## Before you share any capture
 
