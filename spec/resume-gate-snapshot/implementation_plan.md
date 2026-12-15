@@ -87,7 +87,7 @@ The v0.1.2 live checks found that the submit gate still lets the first cold prom
 ### Mod tests
 
 #### [MODIFY] `plugin/test/resume.test.tsx`
-- [ ] **TASK-8:** Add two `claude plugin test` cases:
+- [x] **TASK-8:** Add two `claude plugin test` cases:
   1. **The gate holds on a resume:** a replayed history whose last request was 2 h ago on a 1h TTL, and a `snapshot.json` with no `prompt_cache` placed before the first prompt. The first prompt is held, and the same prompt sent again goes through.
   2. **The band follows the newer request (desktop):** a two-day-old `snapshot.json`, then a request now. The band and status show the request's state and prefix, not the old snapshot's 145,246.
 
