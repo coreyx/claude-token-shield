@@ -52,7 +52,7 @@ The v0.1.2 live checks found that the submit gate still lets the first cold prom
   - A fresh session, with no history and no resume, is still UNKNOWN until its first request, as now.
 
 #### [MODIFY] `tests/core/assess/assess.test.ts`
-- [ ] **TASK-3:** Add cases:
+- [x] **TASK-3:** Add cases:
   1. **Resumed after its cache expired:** a replayed request 2 h old on a 1h TTL, then a snapshot from after the resume with no `prompt_cache`. The result is COLD, not UNKNOWN.
   2. **A newer request outranks an old snapshot:** a snapshot two days old (`warm: true`, `expires_at` back then, `recache_tokens_if_cold` 145,246), then a request now writing 155,301. The result is HOT, its expiry comes from the request, the prefix comes from the request's usage, and it is neither stale nor UNCERTAIN.
   3. **A fresh session:** a snapshot with no `prompt_cache`, and no request or resume. Still UNKNOWN (`no_response`).
