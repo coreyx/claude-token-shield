@@ -80,7 +80,10 @@ Every existing Vitest, Go and mod test still passes. No existing parity fixture 
 
 ### Results
 - **Resume gate (terminal):** **Passed**, run by hand on a session idle for two days, with the branch build loaded through `--plugin-dir`. The build loaded with `--plugin-dir` keeps its settings apart from the installed copy, so the installed copy's threshold was never changed.
-- **Desktop band:** not run yet. The desktop app loads the installed release, so this check waits for v0.1.3.
+- **Desktop band:** **Passed** on the released v0.1.3, with the two-day-old snapshot still on disk.
+  - Before the prompt, the band showed COLD with the request's 155,308 tokens to re-cache.
+  - After the reply it cleared, and `/cache-check` showed HOT at about 155k.
+  - The expiry fell after midnight and showed its date: "warm until 12-15 00:50".
 
 ## Follow-ups
 - **The release:** shipping this as v0.1.3 is done through `prepare-release` when asked. One commit is `feat(render)` (the date format helper), so the automatic bump detection will propose a minor version. Confirm patch (0.1.3) at that step.
